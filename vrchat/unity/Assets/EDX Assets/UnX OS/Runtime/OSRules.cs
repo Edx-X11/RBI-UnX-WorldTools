@@ -32,7 +32,8 @@ namespace RBI.UnXOS
             if (count <= 1) return 0;
             uint slot = (uint)nowMs / (uint)Mathf.Max(1000, Mathf.RoundToInt(minutes * 60000f));
             if (count == 2) return (int)(slot & 1u);
-            int round = (int)(slot / (uint)count), at = (int)(slot % (uint)count);
+            uint n = (uint)count;
+            int round = (int)(slot / n), at = (int)(slot - (slot / n) * n);   // Udon has no % for uint
             int[] order = new int[count];
             Round(seed, round, order);
             if (round > 0)
@@ -61,7 +62,8 @@ namespace RBI.UnXOS
         {
             uint h = (uint)seed * 2654435761u ^ (uint)slot * 2246822519u;
             h ^= h >> 15; h *= 2246822519u; h ^= h >> 13;
-            return (int)(h % (uint)count);
+            uint n = (uint)count;
+            return (int)(h - (h / n) * n);
         }
 
         // ------------------------------------------------------------ the clock
@@ -263,7 +265,7 @@ namespace RBI.UnXOS
         /// Today's number, 1..100, from the day's seed (the same for everyone, all day, in every world that uses it).
         public static int DailyNumber(long seed)
         {
-            long v = seed % 100;
+            long v = seed - (seed / 100) * 100;   // Udon has no % for long
             if (v < 0) v += 100;
             return (int)v + 1;
         }
