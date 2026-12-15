@@ -9,7 +9,9 @@
 - New: Pavilion Roofs. Tar and gravel with galvanised flashing; an HVAC unit and two vents on each; the lit HARBORLIGHT LOFT sign and a hatch on the lobby; a satellite dish with its cable tray and a TV aerial on the Media Lounge; a skylight, plant pots and string lights on the Bedroom.
 - Quay Steps now as in the original world: a stone flight along the quay wall beside each suite's deck, joined to the deck by a slate jetty, with an iron handrail, a lamp at the top, a lantern and a life ring at the bottom, and the railing gap at the top.
 - The pier now fits the pavilions as in the original (1.6 m round each, walkways between them).
-- - Generated textures are rewritten whenever their content changes.
+- New: Spawn Pier House. The arrival foyer at (15.6, -15.6), turned to face the lobby, as in the original world: red brick to 1.45 m, a walnut band and stained timber above, a 28° slate gable roof with fascia, gutters, downpipes, a chimney and a harbour flag, the arched back window, a panelled door with a glowing transom, three lit fake windows and the ARRIVALS sign, a timber platform on ten piles, a boardwalk with rope rails to the lobby's deck, a moored rowboat, crates, a rope coil, a life ring and two door lanterns. The room inside is walkable; it is furnished later.
+- Generated textures are rewritten whenever their content changes.
+
 ## 1.0.0 (2026-12-15)
 
 - First release: the harbour of Harborlight Loft, built by tools ported from the editor scripts that made the original world, in its own layout (north is -z, out to sea; the water is at y -0.14). Every mesh and texture is generated.
