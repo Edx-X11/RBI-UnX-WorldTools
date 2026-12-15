@@ -6,6 +6,7 @@
 // Optional clock hands for an analogue desk clock (rotate around their local Z).
 using UdonSharp;
 using UnityEngine;
+using VRC.SDKBase;
 using RBI.Atmos;
 
 namespace RBI.UnX

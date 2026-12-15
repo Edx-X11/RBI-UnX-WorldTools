@@ -2,6 +2,10 @@
   "pages": "https://unx.etworks.xyz",
   "listingName": "E_DX: RBI UnX WorldTools",
   "listingId": "xyz.etworks.unx.vpm",
+  "unity": "2022.3.22f1",
+  "compileWith": [
+    "https://github.com/Edx-X11/RBI-Seedgen.git"
+  ],
   "alsoList": [
     "https://seeds.etworks.xyz/vpm.json"
   ],

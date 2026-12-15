@@ -33,6 +33,11 @@ UNITY_EVENTS = {"Start", "Update", "LateUpdate", "FixedUpdate", "PostLateUpdate"
                 "Interact", "OnDeserialization", "OnPreSerialization", "OnPlayerRestored", "OnValidate"}
 
 
+AMBIGUOUS = ["VRCStation"]
+# Types that live in VRC.SDKBase: a file using them needs "using VRC.SDKBase;" (or the full name).
+SDKBASE_TYPES = ["VRCShader", "VRCPlayerApi", "Networking", "Utilities", "VRCUrl", "InputManager"]
+
+
 def strip(code):
     code = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), code, flags=re.S)
     code = re.sub(r"//[^\n]*", "", code)
@@ -46,6 +51,35 @@ def runtime_files():
         for f in sorted(filenames):
             if f.endswith(".cs"):
                 yield os.path.join(dirpath, f)
+
+
+def hiding():
+    """UdonSharp can't let a subclass hide a method its base class has (HIDING): Start in both, for example.
+    The base must not have it, or the base marks it virtual and the subclass override."""
+    classes = {}
+    for path in runtime_files():
+        code = strip(open(path, encoding="utf-8").read())
+        for m in re.finditer(r"class\s+(\w+)\s*:\s*(\w+)", code):
+            body = code[m.end():]
+            methods = {}
+            for mm in re.finditer(r"(public|private|protected|internal)?\s*((?:static|virtual|override|abstract|new)\s+)*\w[\w<>\[\]]*\s+(\w+)\s*\(", body):
+                mods = mm.group(0)
+                if " static " in " " + mods + " ":
+                    continue
+                methods[mm.group(3)] = ("override" in mods, "virtual" in mods or "abstract" in mods)
+            classes[m.group(1)] = (m.group(2), methods, os.path.relpath(path, HERE))
+    out = []
+    for name, (base, methods, rel) in classes.items():
+        seen = set()
+        b = base
+        while b in classes and b not in seen:
+            seen.add(b)
+            bmethods = classes[b][1]
+            for meth, (over, _) in methods.items():
+                if meth in bmethods and not over and meth not in ("ToString",):
+                    out.append("%s: %s.%s() hides %s.%s(); UdonSharp can't compile that (make the base one virtual and override it, or drop it)" % (rel, name, meth, b, meth))
+            b = classes[b][0]
+    return out
 
 
 def main():
@@ -62,6 +96,18 @@ def main():
                     problems.append("%s:%d: %s" % (rel, n, what))
             if STATIC_FIELD.match(line) and " const " not in line:
                 problems.append("%s:%d: static field (UdonSharp rejects them; use const, a parameter or an instance field)" % (rel, n))
+        if "using VRC.SDKBase;" not in code and "namespace VRC.SDKBase" not in code:
+            for name in SDKBASE_TYPES:
+                for n, line in enumerate(code.split("\n"), 1):
+                    if re.search(r"(?<![\w.])" + name + r"\s*[.\[]|(?<![\w.])" + name + r"\s+\w", line):
+                        problems.append("%s:%d: %s is in VRC.SDKBase: add 'using VRC.SDKBase;'" % (rel, n, name))
+                        break
+        # Types the SDK defines in both VRC.SDKBase and VRC.SDK3.Components: with both usings, a bare name won't compile.
+        if "using VRC.SDKBase;" in code and "using VRC.SDK3.Components;" in code:
+            for name in AMBIGUOUS:
+                for n, line in enumerate(code.split("\n"), 1):
+                    if re.search(r"(?<![\w.])" + name + r"\b", line):
+                        problems.append("%s:%d: %s is in both VRC.SDKBase and VRC.SDK3.Components; write VRC.SDK3.Components.%s" % (rel, n, name, name))
         behaviour = re.search(r"class\s+(\w+)\s*:\s*UdonSharpBehaviour", code)
         abstract = re.search(r"abstract\s+class\s+\w+\s*:\s*UdonSharpBehaviour", code)
         if behaviour and not abstract and "UdonBehaviourSyncMode" not in code:
@@ -96,6 +142,7 @@ def main():
             for name in sorted(wired):
                 if name not in publics.get(tool, set()) and name not in publics.get("Core", set()):
                     problems.append("%s: wires \"%s\" but no script in %s has public void %s()" % (os.path.relpath(path, HERE), name, tool, name))
+    problems += hiding()
     for p in problems:
         print(p)
     count = sum(1 for _ in runtime_files())
