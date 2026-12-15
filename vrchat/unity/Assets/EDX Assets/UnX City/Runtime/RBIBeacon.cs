@@ -31,7 +31,8 @@ namespace RBI.UnXCity
 
         private void Update()
         {
-            float t = (uint)Networking.GetServerTimeInMilliseconds() % 3600000u / 1000f + offsetSeconds;
+            uint ms = (uint)Networking.GetServerTimeInMilliseconds();
+            float t = (ms - (ms / 3600000u) * 3600000u) / 1000f + offsetSeconds;   // the last hour, in seconds
             float v = pulse ? CityRules.TankPulse(t, period) : CityRules.Beacon(t, period);
             if (lamps != null)
             {
