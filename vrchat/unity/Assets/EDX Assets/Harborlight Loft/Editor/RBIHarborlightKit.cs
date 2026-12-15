@@ -370,6 +370,9 @@ namespace RBI.Harborlight
 
         static Mats cached;
 
+        /// Forget the materials made this session, so the next build regenerates the textures (they're tinted toward the fog).
+        public static void ResetMaterials() { cached = null; }
+
         /// The harbour's materials, made once per build in Generated/ (textures are generated too).
         public static Mats Materials()
         {
@@ -495,7 +498,7 @@ namespace RBI.Harborlight
             t.SetPixels(px); t.Apply();
             byte[] png = t.EncodeToPNG();
             Object.DestroyImmediate(t);
-            bool same = File.Exists(path) && File.ReadAllBytes(path).Length == png.Length;
+            bool same = File.Exists(path) && System.Linq.Enumerable.SequenceEqual(File.ReadAllBytes(path), png);
             if (!same) { File.WriteAllBytes(path, png); AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceUpdate); }
             var ti = (TextureImporter)AssetImporter.GetAtPath(path);
             if (ti != null && (ti.wrapMode != wrap || !ti.mipmapEnabled || ti.alphaIsTransparency != alpha || ti.maxTextureSize != Mathf.Max(w, h)))

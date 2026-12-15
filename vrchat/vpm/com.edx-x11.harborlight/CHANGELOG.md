@@ -1,5 +1,11 @@
 # Changelog: RBI Harborlight Loft
 
+
+## 1.0.1 (2026-12-15)
+
+- New: Town Blocks. The town behind the promenade, laid out as in the original world (66 blocks), with parapets, roof plant and windows on every side, about a third of them lit.
+- New: Dusk Light and Fog. The original world's mauve fog and ambient light, a low warm sun over the open sea, and a dusk sky if the scene has none. Build Harborlight Loft does this first, so the generated textures match the fog.
+- Generated textures are rewritten whenever their content changes.
 ## 1.0.0 (2026-12-15)
 
 - First release: the harbour of Harborlight Loft, built by tools ported from the editor scripts that made the original world, in its own layout (north is -z, out to sea; the water is at y -0.14). Every mesh and texture is generated.
