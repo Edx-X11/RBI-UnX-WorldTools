@@ -6,7 +6,7 @@ The builders are ported from the editor scripts that made the original world, so
 
 ## Build it all, or part by part
 
-**Build Harborlight Loft** builds every part below under one *Harborlight Loft* object, round the origin of the open scene. It takes a minute. Each part also has its own button, and building a part again replaces the old one.
+**Build Harborlight Loft** builds every part below under one *Harborlight Loft* object, round the origin of the open scene. It takes a minute. The parts are modular: each has its own button, building a part again replaces only that part, and each is its own object you can move or delete (the train and the lighthouse beams keep working wherever they go).
 
 | Part | What it builds |
 |---|---|
@@ -19,8 +19,10 @@ The builders are ported from the editor scripts that made the original world, so
 | **DJ Island and Causeway** | The island for the rooftop DJ suite with its rocky plinth, a stone landing stage with a rope rail, a flagstone path to the suite's front door, and a timber causeway on pile bents with rope rails and four small lanterns from the lobby deck. The landing stage and the causeway are walkable. |
 | **Hills and Road Tunnels** | Three rolling ranges behind the town with wings coming forward past x ±125 to meet the headlands, and a road tunnel into each wing at x ±130: a granite headwall with an arched portal, a short tube fading to black with dim lamps, and a hill cap. |
 | **Railway Bridge and Train** | Three red double-diamond cantilever towers over the open water with suspended truss spans, granite caissons and approach piers; a stone viaduct over the right headland, the quay and the road; a granite portal behind the town; and a green three-car train crossing from the portal to the far end and back every 160 s on the server clock. |
+| **Town Blocks** | The town's 66 blocks behind the promenade, laid out as in the original world, with parapets, roof plant and windows on every side, about a third of them lit. |
+| **Dusk Light and Fog** | The original world's mauve fog (exponential squared, density 0.011) and ambient light, a low warm sun over the open sea, and a dusk sky if the scene has none. These are scene settings. |
 
-North is −z (out to sea) and the town side is +z. The coast, hills and bridge are distant scenery: not walkable, no shadows, cheap to draw. After building, add RBI Atmos's daylight and sky for Harborlight's dusk, then bake the lighting.
+North is −z (out to sea) and the town side is +z. The coast, hills and bridge are distant scenery: not walkable, no shadows, cheap to draw. After building, bake the lighting. If you use RBI Atmos, its sky and weather take over from the dusk sky.
 
 ## Coming next
 

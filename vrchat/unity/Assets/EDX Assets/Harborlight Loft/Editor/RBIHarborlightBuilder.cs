@@ -11,6 +11,8 @@
 //   DJ Island and Causeway          the island for the rooftop DJ suite, its landing stage and the timber causeway
 //   Hills and Road Tunnels          rolling ranges round the town and a road tunnel into each wing
 //   Railway Bridge and Train        three Forth-style towers, the stone viaduct over the quay, the city portal and the train
+//   Town Blocks                     the town's blocks behind the promenade, with roof plant and lit windows
+//   Dusk Light and Fog              the original world's mauve fog and ambient light, a low sun, a dusk sky
 // North is world -z (out to sea), the town is +z, map-left is +x. The water is at y -0.14.
 #if UNITY_EDITOR
 using System;
@@ -192,11 +194,11 @@ namespace RBI.Harborlight
         {
             if (!EditorUtility.DisplayDialog("Build Harborlight Loft",
                 "Builds the harbour round the origin of the open scene, in Harborlight Loft's own layout: the sea, the pier, the quay and " +
-                "promenade, the steps, the coastline, both islands, the hills and road tunnels, and the railway bridge with its train. This " +
+                "promenade, the steps, the coastline, both islands, the hills and road tunnels, the town, the railway bridge with its train, and the dusk light and fog. This " +
                 "takes a minute. Parts you built before are rebuilt.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
-            Water(); Pier(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Hills(); Railway();
+            Dusk(); Water(); Pier(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Hills(); Town(); Railway();
             Undo.CollapseUndoOperations(group);
             Done(Root().gameObject, "Built the harbour. Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
                                     "then bake the lighting. The loft building comes in a later version of this package.");
