@@ -233,12 +233,12 @@ namespace RBI.Harborlight
             }
             foreach (Vector4 s in spans)
             {
-                if (s.z < plinthTop) Slab(f, m.slate, alongX, slateC, s.x, s.y, s.z, Mathf.Min(plinthTop, s.w), Clad + 0.012f);
-                if (s.w > plinthTop) Slab(f, m.siding, alongX, sidingC, s.x, s.y, Mathf.Max(s.z, plinthTop), s.w, Clad);
+                if (s.z < plinthTop) CladSlab(f, m.slate, alongX, slateC, s.x, s.y, s.z, Mathf.Min(plinthTop, s.w), Clad + 0.012f);
+                if (s.w > plinthTop) CladSlab(f, m.siding, alongX, sidingC, s.x, s.y, Mathf.Max(s.z, plinthTop), s.w, Clad);
             }
         }
 
-        static void Slab(Multi f, Material mat, bool alongX, float planeCenter, float u0, float u1, float y0, float y1, float thick)
+        static void CladSlab(Multi f, Material mat, bool alongX, float planeCenter, float u0, float u1, float y0, float y1, float thick)
         {
             if (u1 - u0 < 0.005f || y1 - y0 < 0.005f) return;
             Vector3 cen = alongX ? new Vector3((u0 + u1) * 0.5f, (y0 + y1) * 0.5f, planeCenter) : new Vector3(planeCenter, (y0 + y1) * 0.5f, (u0 + u1) * 0.5f);
@@ -246,7 +246,7 @@ namespace RBI.Harborlight
             f.Use(mat).Box(cen, size);
         }
 
-        static void SlabZ(Multi f, Material mat, float pc, float u0, float u1, float y0, float y1, float d) { Slab(f, mat, true, pc, u0, u1, y0, y1, d); }
+        static void SlabZ(Multi f, Material mat, float pc, float u0, float u1, float y0, float y1, float d) { CladSlab(f, mat, true, pc, u0, u1, y0, y1, d); }
     }
 }
 #endif
