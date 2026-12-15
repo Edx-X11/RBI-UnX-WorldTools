@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using RBI.UnX;
 using RBI.UnXCity;
+using RBI.UnXOS;
 
 internal static class Program
 {
@@ -18,6 +19,9 @@ internal static class Program
         Run("City: buildings floor by floor", Buildings);
         Run("City: cables, fairy lights and the skyline", Cables);
         Run("City: the train, the beacon and the signs", Timetable);
+        Run("OS: screen, screensavers, clock and photos", OsScreen);
+        Run("OS: sticky notes packed and cleaned", OsNotes);
+        Run("OS: noughts and crosses, daily guess", OsGames);
         Console.WriteLine();
         Console.WriteLine(_failures == 0 ? $"All {_checks} checks passed." : $"{_failures} of {_checks} checks FAILED.");
         return _failures == 0 ? 0 : 1;
@@ -248,5 +252,107 @@ internal static class Program
         Check(dark > 100, "failing signs drop out");
         Check(CityRules.LayoutName(0).StartsWith("A") && CityRules.LayoutName(2).StartsWith("C") && CityRules.LayoutName(3) == "Layout D", "layout names");
         Check(CityRules.NextLayout(2, 3) == 0 && CityRules.NextLayout(0, 3) == 1 && CityRules.NextLayout(0, 0) == 0, "next layout wraps");
+    }
+
+    private static void OsScreen()
+    {
+        int boot = 1000000;
+        Check(OSRules.Screen(false, boot + 50000, boot, boot, 4, 90) == OSRules.Off, "off is off");
+        Check(OSRules.Screen(true, boot + 1000, boot, boot, 4, 90) == OSRules.Booting, "boots first");
+        Check(OSRules.Screen(true, boot + 5000, boot, boot, 4, 90) == OSRules.Desktop, "then the desktop");
+        Check(OSRules.Screen(true, boot + 95000, boot, boot, 4, 90) == OSRules.Saver, "screensaver after the idle time");
+        Check(OSRules.Screen(true, boot + 95000, boot, boot + 90000, 4, 90) == OSRules.Desktop, "a touch keeps it awake");
+        Check(OSRules.Screen(true, boot + 999999, boot, boot, 4, 0) == OSRules.Desktop, "idle 0 means never");
+        // Across the server clock's int wrap.
+        int before = int.MaxValue - 2000, after = unchecked(int.MaxValue + 3000);
+        Check(Math.Abs(OSRules.Seconds(after, before) - 5f) < 0.01f, "seconds across the wrap");
+        Check(OSRules.Screen(true, after, before, before, 4, 90) == OSRules.Desktop, "no false screensaver at the wrap");
+        int[] seen = new int[8];
+        int last = -1;
+        for (int ms = 0; ms < 8 * 60 * 60000; ms += 120000)
+        {
+            int s = OSRules.SaverFor(ms, 8, 2f, 5);
+            Check(s >= 0 && s < 8, "saver in range");
+            Check(s != last, "never the same screensaver twice in a row");
+            last = s; seen[s]++;
+        }
+        for (int i = 0; i < 8; i++) Check(seen[i] > 10, "every screensaver gets its turn (" + i + ": " + seen[i] + ")");
+        Check(OSRules.SaverFor(123456, 1, 2f, 5) == 0, "one saver");
+        Check(OSRules.ClockText(21.1f, false) == "21:06" && OSRules.ClockText(9.5f, false) == "09:30", "24-hour clock");
+        Check(OSRules.ClockText(0f, true) == "12:00 AM" && OSRules.ClockText(12.25f, true) == "12:15 PM" && OSRules.ClockText(23.99f, true) == "11:59 PM", "12-hour clock");
+        Check(OSRules.ClockText(-1f, false) == "23:00" && OSRules.ClockText(25f, false) == "01:00", "hours wrap");
+        Check(OSRules.DateText(2, 15, 12) == "Tuesday 15 December" && OSRules.DateText(0, 1, 1) == "Sunday 1 January", "date text");
+        Check(OSRules.Slide(50000, 0, 2, 5, 0f) == 2, "no slideshow, stays put");
+        Check(OSRules.Slide(16000, 0, 2, 5, 8f) == 4 && OSRules.Slide(24000, 0, 2, 5, 8f) == 0, "slideshow moves on and wraps");
+        Check(OSRules.Slide(1000, 0, -1, 5, 0f) == 4 && OSRules.Slide(1000, 0, 3, 0, 8f) == 0, "slide edge cases");
+    }
+
+    private static void OsNotes()
+    {
+        Check(OSRules.CleanNote("  hello\n  there  ") == "hello there", "whitespace tidied");
+        Check(OSRules.CleanNote("<b>hi</b>") == "bhi/b", "no rich-text tags");
+        Check(OSRules.CleanNote("a\u001eb\u001fc\u0007d") == "abcd", "separators and controls removed");
+        Check(OSRules.CleanNote(new string('x', 300)).Length == OSRules.MaxNoteLength, "length limit");
+        Check(OSRules.CleanNote(null) == "", "null is empty");
+        string s = "";
+        s = OSRules.AddNote(s, 1, "first", 3);
+        s = OSRules.AddNote(s, 2, "second", 3);
+        s = OSRules.AddNote(s, 3, "third", 3);
+        Check(OSRules.CountNotes(s) == 3 && OSRules.NoteText(s, 0) == "first" && OSRules.NoteColour(s, 2) == 3, "three notes");
+        s = OSRules.AddNote(s, 0, "fourth", 3);
+        Check(OSRules.CountNotes(s) == 3 && OSRules.NoteText(s, 0) == "second" && OSRules.NoteText(s, 2) == "fourth", "oldest comes down");
+        Check(OSRules.AddNote(s, 0, "   ", 3) == s, "empty note isn't added");
+        s = OSRules.RemoveNote(s, 2);
+        Check(OSRules.CountNotes(s) == 2 && OSRules.NoteText(s, 1) == "third", "remove newest");
+        Check(OSRules.RemoveNote(OSRules.RemoveNote(s, 0), 0) == "" && OSRules.CountNotes("") == 0, "remove all");
+        Check(OSRules.NoteText("9\u001fhey", 0) == "hey" && OSRules.NoteColour("9\u001fhey", 0) == 0, "bad colour falls back");
+        Check(OSRules.NoteText("only text", 0) == "only text" && OSRules.NoteText("a", 5) == "" && OSRules.NoteText(null, 0) == "", "odd data is safe");
+        string id = OSRules.NoteId(4, "hi there");
+        Check(id == OSRules.NoteId(4, " hi  there ") && id != OSRules.NoteId(5, "hi there") && id != OSRules.NoteId(4, "hi there!"), "note ids");
+        Check(OSRules.Hidden("1:2," + id + ",3:4", id) && !OSRules.Hidden("1:2", id) && !OSRules.Hidden("", id) && !OSRules.Hidden(id + "0", id), "hidden list");
+        for (int i = 0; i < 2000; i++)
+        {
+            string t = "";
+            var r = new Random(i);
+            int n = r.Next(0, 200);
+            for (int k = 0; k < n; k++) t += (char)r.Next(0, 0x3000);
+            string c = OSRules.CleanNote(t);
+            Check(c.Length <= OSRules.MaxNoteLength && c.IndexOf(OSRules.NoteSep) < 0 && c.IndexOf(OSRules.FieldSep) < 0 && c.IndexOf('<') < 0, "cleaned text is always safe to pack");
+            string packed = OSRules.AddNote("", 2, t, 3);
+            if (c.Length > 0) Check(OSRules.NoteText(packed, 0) == c && OSRules.CountNotes(packed) == 1, "packs and unpacks");
+        }
+    }
+
+    private static void OsGames()
+    {
+        var b = new int[9];
+        Check(OSRules.Winner(b) == 0 && OSRules.Turn(b) == 1, "empty board, X first");
+        b[0] = 1; b[4] = 2; b[1] = 1; b[5] = 2;
+        Check(OSRules.Turn(b) == 1 && OSRules.Winner(b) == 0, "X again");
+        b[2] = 1;
+        Check(OSRules.Winner(b) == 1, "row wins");
+        var d = new[] { 1, 2, 1, 1, 2, 2, 2, 1, 1 };
+        Check(OSRules.Winner(d) == 3, "draw");
+        var diag = new[] { 2, 1, 1, 1, 2, 0, 0, 1, 2 };
+        Check(OSRules.Winner(diag) == 2, "diagonal");
+        var u = new int[9];
+        for (int v = 0; v < 19683; v++)
+        {
+            OSRules.UnpackBoard(v, u);
+            Check(OSRules.PackBoard(u) == v, "board packs back");
+        }
+        for (int a = 1; a <= 100; a++)
+        {
+            Check(OSRules.Compare(a, 50) == (a < 50 ? -1 : a > 50 ? 1 : 0), "compare");
+        }
+        var counts = new int[101];
+        for (long seed = -500000; seed < 500000; seed += 37)
+        {
+            int n = OSRules.DailyNumber(seed);
+            Check(n >= 1 && n <= 100, "daily number 1..100");
+            counts[n]++;
+        }
+        for (int i = 1; i <= 100; i++) Check(counts[i] > 150, "every number can come up");
+        Check(OSRules.DailyNumber(123456789) == OSRules.DailyNumber(123456789), "same seed, same number");
     }
 }

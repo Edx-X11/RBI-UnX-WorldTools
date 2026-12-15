@@ -16,5 +16,6 @@
     <Compile Include="UnityStub.cs" />
     <Compile Include="../unity/Assets/EDX Assets/UnX Room/Runtime/RoomRules.cs" />
     <Compile Include="../unity/Assets/EDX Assets/UnX City/Runtime/CityRules.cs" />
+    <Compile Include="../unity/Assets/EDX Assets/UnX OS/Runtime/OSRules.cs" />
   </ItemGroup>
 </Project>
