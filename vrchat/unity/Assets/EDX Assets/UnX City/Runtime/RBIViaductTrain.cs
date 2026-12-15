@@ -27,6 +27,8 @@ namespace RBI.UnXCity
         [Header("Spark and sound")]
         public Light spark;
         public float sparkIntensity = 4f;
+        [Tooltip("Where the spark flashes, on the lead carriage: the top of its pantograph.")]
+        public Vector3 sparkOffset = new Vector3(0f, 5f, 3f);
         [Tooltip("Joints in the overhead wire along the track; some of them spark as the train passes.")]
         public int wireJoints = 14;
         public AudioSource rumble;
@@ -81,7 +83,7 @@ namespace RBI.UnXCity
                 spark.intensity = s * sparkIntensity;
                 if (spark.enabled != s > 0.01f) spark.enabled = s > 0.01f;
                 if (s > 0.01f && cars != null && cars.Length > 0 && cars[0] != null)
-                    spark.transform.position = cars[0].position + Vector3.up * 4.2f;
+                    spark.transform.position = cars[0].TransformPoint(sparkOffset);
             }
 
             if (rumble != null)

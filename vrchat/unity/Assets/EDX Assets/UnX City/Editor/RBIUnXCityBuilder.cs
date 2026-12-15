@@ -5,7 +5,8 @@
 //   Create Cut-out Skyline             four layers of distant city, hazier the further back
 //   Create Neon River                  streaky neon reflections on the water, no probes (Quest-friendly)
 //   Neon River: Reflect Selected Lights
-//   Create Viaduct with Train          arches, a train on the server clock, a wire spark and its rumble
+//   Create Viaduct with Train          brick arches, rails, wires and tunnels; a train on the server clock (RBIUnXRailway.cs)
+//   Create Railway Bridge with Train   a red cantilever bridge on granite, after Harborlight Loft's (RBIUnXRailway.cs)
 //   Create Roof Beacon / Tank Lights   the red flash on the tower and the lit water tank
 //   Make Selected Neon > ...           palette glow materials; Add Sign Flicker to Selected
 //   Create Layout Switcher (A/B/C)     swap the view outside: river, neon canyon, the hill
@@ -164,6 +165,67 @@ namespace RBI.UnXCity
                 if (bottom) Quad(sub, c - hy, hx, hz, Vector3.down);
             }
 
+            /// Any four-cornered face (a, b, c, d in order round the edge), facing along `normal`.
+            public void Poly4(int sub, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 normal)
+            {
+                int s = V.Count;
+                V.Add(a); V.Add(b); V.Add(c); V.Add(d);
+                Vector3 ax = (b - a).sqrMagnitude > 1e-8f ? (b - a).normalized : (c - b).normalized, ay = Vector3.Cross(normal, ax);
+                foreach (Vector3 p in new[] { a, b, c, d }) { N.Add(normal); C.Add(Color.white); UV2.Add(Vector2.zero); UV.Add(new Vector2(Vector3.Dot(p, ax), Vector3.Dot(p, ay))); }
+                if (Vector3.Dot(Vector3.Cross(b - a, d - a), normal) >= 0f) T[sub].AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
+                else T[sub].AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+            }
+
+            /// A flat fan from a centre point to a ring of points, facing along `normal` (end caps, arch fronts).
+            public void Fan(int sub, Vector3 centre, Vector3[] ring, Vector3 normal)
+            {
+                for (int i = 0; i + 1 < ring.Length; i++)
+                {
+                    int s = V.Count;
+                    Vector3 p1 = ring[i], p2 = ring[i + 1];
+                    V.Add(centre); V.Add(p1); V.Add(p2);
+                    for (int k = 0; k < 3; k++) { N.Add(normal); C.Add(Color.white); UV2.Add(Vector2.zero); }
+                    UV.Add(Vector2.zero); UV.Add(new Vector2(1, 0)); UV.Add(new Vector2(0, 1));
+                    if (Vector3.Dot(Vector3.Cross(p1 - centre, p2 - centre), normal) >= 0f) T[sub].AddRange(new[] { s, s + 2, s + 1 });
+                    else T[sub].AddRange(new[] { s, s + 1, s + 2 });
+                }
+            }
+
+            /// A square beam of thickness `t` from a to b, at any angle (trusses, masts, pantographs).
+            public void Beam(int sub, Vector3 a, Vector3 b, float t)
+            {
+                Vector3 f = b - a;
+                float len = f.magnitude;
+                if (len < 1e-4f) return;
+                f /= len;
+                Vector3 refUp = Mathf.Abs(f.y) > 0.95f ? Vector3.right : Vector3.up;
+                Vector3 r = Vector3.Cross(refUp, f).normalized, u = Vector3.Cross(f, r);
+                Vector3 c = (a + b) * 0.5f, h = f * len * 0.5f, R = r * t * 0.5f, U = u * t * 0.5f;
+                Quad(sub, c + R, h, U, r); Quad(sub, c - R, h, U, -r);
+                Quad(sub, c + U, h, R, u); Quad(sub, c - U, h, R, -u);
+                Quad(sub, c + h, R, U, f); Quad(sub, c - h, R, U, -f);
+            }
+
+            /// A round bar (wheels, caissons, rods) along `axis`, with its ends capped.
+            public void Cyl(int sub, Vector3 c, Vector3 axis, float radius, float halfLength, int sides = 12, bool caps = true)
+            {
+                axis = axis.normalized;
+                Vector3 e1 = Vector3.Cross(axis, Mathf.Abs(axis.y) > 0.9f ? Vector3.right : Vector3.up).normalized, e2 = Vector3.Cross(axis, e1);
+                Vector3 h = axis * halfLength;
+                var ring = new Vector3[sides + 1];
+                for (int i = 0; i <= sides; i++)
+                {
+                    float a = i * Mathf.PI * 2f / sides;
+                    ring[i] = (e1 * Mathf.Cos(a) + e2 * Mathf.Sin(a)) * radius;
+                }
+                for (int i = 0; i < sides; i++)
+                    Poly4(sub, c - h + ring[i], c - h + ring[i + 1], c + h + ring[i + 1], c + h + ring[i], (ring[i] + ring[i + 1]).normalized);
+                if (!caps) return;
+                var top = new Vector3[sides + 1]; var bottom = new Vector3[sides + 1];
+                for (int i = 0; i <= sides; i++) { top[i] = c + h + ring[i]; bottom[i] = c - h + ring[i]; }
+                Fan(sub, c + h, top, axis); Fan(sub, c - h, bottom, -axis);
+            }
+
             public Mesh Build(string name)
             {
                 var m = new Mesh { name = name };
@@ -307,68 +369,8 @@ namespace RBI.UnXCity
 
         // ------------------------------------------------------------ viaduct and train
 
-        [MenuItem(Menu + "Create Viaduct with Train", false, 23)]
-        public static void CreateViaduct()
-        {
-            var root = Root("RBI Viaduct", Here());
-            const float Length = 180f, DeckY = 12f, Span = 15f;
-            var stone = Wall("Viaduct Brick", Brick, 0.55f);
-            var b = new Builder(1);
-            int arches = Mathf.RoundToInt(Length / Span);
-            for (int i = 0; i <= arches; i++)
-            {
-                float x = -Length * 0.5f + i * Span;
-                b.Box(0, new Vector3(x, DeckY * 0.5f - 0.6f, 0), new Vector3(2.4f, DeckY - 1.2f, 7f));   // piers
-            }
-            b.Box(0, new Vector3(0, DeckY - 0.6f, 0), new Vector3(Length + 2.4f, 1.2f, 7.4f));            // deck
-            b.Box(0, new Vector3(0, DeckY + 0.5f, 3.5f), new Vector3(Length + 2.4f, 1f, 0.4f));           // parapets
-            b.Box(0, new Vector3(0, DeckY + 0.5f, -3.5f), new Vector3(Length + 2.4f, 1f, 0.4f));
-            var deck = Child(root.transform, "Arches", Vector3.zero);
-            deck.AddComponent<MeshFilter>().sharedMesh = Save(b.Build("RBI Viaduct " + root.GetInstanceID()));
-            deck.AddComponent<MeshRenderer>().sharedMaterial = stone;
-            GameObjectUtility.SetStaticEditorFlags(deck, StaticEditorFlags.BatchingStatic | StaticEditorFlags.ContributeGI);
-
-            // Overhead wire.
-            var wire = Prim(PrimitiveType.Cube, root.transform, "Overhead Wire", new Vector3(0, DeckY + 5.2f, 0), new Vector3(Length, 0.03f, 0.03f), Plain("RBI City Wire", Night * 0.6f, 0.6f, 0.8f));
-
-            // Track points along the deck.
-            var trackRoot = Child(root.transform, "Track", Vector3.zero);
-            var track = new Transform[5];
-            for (int i = 0; i < track.Length; i++)
-                track[i] = Child(trackRoot.transform, "Point " + (i + 1), new Vector3(-Length * 0.5f + Length * i / (track.Length - 1), DeckY + 0.2f, 0)).transform;
-
-            // Carriages: a dark body with a lit window band.
-            var body = Plain("RBI City Train Body", Hex("#2b2a33"), 0.5f, 0.3f);
-            var windows = Glow("Train Windows", Lamp, 1.6f);
-            var trainRoot = Child(root.transform, "Train", Vector3.zero);
-            var cars = new Transform[3];
-            for (int i = 0; i < cars.Length; i++)
-            {
-                var car = Child(trainRoot.transform, "Carriage " + (i + 1), track[0].localPosition);
-                Prim(PrimitiveType.Cube, car.transform, "Body", new Vector3(0, 2f, 0), new Vector3(2.8f, 3.6f, 20f), body);
-                Prim(PrimitiveType.Cube, car.transform, "Windows L", new Vector3(1.41f, 2.4f, 0), new Vector3(0.02f, 0.9f, 18f), windows);
-                Prim(PrimitiveType.Cube, car.transform, "Windows R", new Vector3(-1.41f, 2.4f, 0), new Vector3(0.02f, 0.9f, 18f), windows);
-                if (i == 0) Prim(PrimitiveType.Cube, car.transform, "Pantograph", new Vector3(0, 4.4f, 6f), new Vector3(1.2f, 1.2f, 0.08f), Plain("RBI City Wire", Night * 0.6f, 0.6f, 0.8f));
-                cars[i] = car.transform;
-            }
-
-            var sparkGo = Child(root.transform, "Wire Spark", new Vector3(0, DeckY + 5f, 0));
-            var spark = sparkGo.AddComponent<Light>();
-            spark.type = LightType.Point; spark.color = Hex("#9fd8ff"); spark.range = 14f; spark.intensity = 0f; spark.enabled = false;
-            spark.shadows = LightShadows.None;
-
-            var rumbleGo = Child(root.transform, "Rumble", track[0].localPosition);
-            var rumble = rumbleGo.AddComponent<AudioSource>();
-            rumble.loop = true; rumble.playOnAwake = true; rumble.spatialBlend = 1f; rumble.volume = 0f;
-            rumble.rolloffMode = AudioRolloffMode.Linear; rumble.minDistance = 10f; rumble.maxDistance = 260f; rumble.dopplerLevel = 0.6f;
-
-            var run = root.AddUdonSharpComponent<RBIViaductTrain>();
-            run.track = track; run.cars = cars; run.spark = spark; run.rumble = rumble;
-            run.carSpacing = 20.5f;
-            EditorUtility.SetDirty(run);
-            Done(root, "Viaduct: a 180 m run with a three-carriage train every 75 s on the server clock (everyone sees the same " +
-                       "train). Move the Track points to bend the line, and give Rumble a looping train sound (your own or a CC0 one).");
-        }
+        [MenuItem(Menu + "Create Viaduct with Train", false, 22)]
+        public static void CreateViaduct() { RBIUnXRailway.CreateViaduct(); }
 
         // ------------------------------------------------------------ beacon and tank lights
 
