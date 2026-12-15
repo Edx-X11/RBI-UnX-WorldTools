@@ -149,8 +149,9 @@ namespace RBI.UnXCity
                 float w = right.magnitude * 2f, h = up.magnitude * 2f;
                 UV.Add(new Vector2(0, 0)); UV.Add(new Vector2(w, 0)); UV.Add(new Vector2(w, h)); UV.Add(new Vector2(0, h));
                 // Wind so the face points along the normal.
-                if (Vector3.Dot(Vector3.Cross(right, up), normal) >= 0f) T[sub].AddRange(new[] { b, b + 2, b + 1, b, b + 3, b + 2 });
-                else T[sub].AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+                // Unity draws the clockwise side: (b, b+1, b+2) faces along Cross(right, up).
+                if (Vector3.Dot(Vector3.Cross(right, up), normal) >= 0f) T[sub].AddRange(new[] { b, b + 1, b + 2, b, b + 2, b + 3 });
+                else T[sub].AddRange(new[] { b, b + 2, b + 1, b, b + 3, b + 2 });
             }
 
             /// A box from its centre and size, all six faces outward.
@@ -172,8 +173,8 @@ namespace RBI.UnXCity
                 V.Add(a); V.Add(b); V.Add(c); V.Add(d);
                 Vector3 ax = (b - a).sqrMagnitude > 1e-8f ? (b - a).normalized : (c - b).normalized, ay = Vector3.Cross(normal, ax);
                 foreach (Vector3 p in new[] { a, b, c, d }) { N.Add(normal); C.Add(Color.white); UV2.Add(Vector2.zero); UV.Add(new Vector2(Vector3.Dot(p, ax), Vector3.Dot(p, ay))); }
-                if (Vector3.Dot(Vector3.Cross(b - a, d - a), normal) >= 0f) T[sub].AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
-                else T[sub].AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+                if (Vector3.Dot(Vector3.Cross(b - a, d - a), normal) >= 0f) T[sub].AddRange(new[] { s, s + 1, s + 2, s, s + 2, s + 3 });
+                else T[sub].AddRange(new[] { s, s + 2, s + 1, s, s + 3, s + 2 });
             }
 
             /// A flat fan from a centre point to a ring of points, facing along `normal` (end caps, arch fronts).
@@ -186,8 +187,8 @@ namespace RBI.UnXCity
                     V.Add(centre); V.Add(p1); V.Add(p2);
                     for (int k = 0; k < 3; k++) { N.Add(normal); C.Add(Color.white); UV2.Add(Vector2.zero); }
                     UV.Add(Vector2.zero); UV.Add(new Vector2(1, 0)); UV.Add(new Vector2(0, 1));
-                    if (Vector3.Dot(Vector3.Cross(p1 - centre, p2 - centre), normal) >= 0f) T[sub].AddRange(new[] { s, s + 2, s + 1 });
-                    else T[sub].AddRange(new[] { s, s + 1, s + 2 });
+                    if (Vector3.Dot(Vector3.Cross(p1 - centre, p2 - centre), normal) >= 0f) T[sub].AddRange(new[] { s, s + 1, s + 2 });
+                    else T[sub].AddRange(new[] { s, s + 2, s + 1 });
                 }
             }
 
