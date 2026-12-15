@@ -12,6 +12,11 @@ on:
 permissions:
   contents: write
 
+# Two merges in a row queue one after the other, so the second sees the first's tags instead of racing it.
+concurrency:
+  group: vpm-release
+  cancel-in-progress: false
+
 jobs:
   release:
     runs-on: ubuntu-latest
@@ -49,8 +54,14 @@ jobs:
               files = [f"dist/vpm/{name}-{version}.zip"]
               if p.get("unitypackage"): files.append(f"dist/{p['unitypackage']}")
               files = [f for f in files if os.path.exists(f)]
-              subprocess.run(["gh", "release", "create", tag, *files, "--title", f"{meta['displayName']} {version}",
-                              "--notes", notes, "--target", os.environ["GITHUB_SHA"]], check=True)
+              r = subprocess.run(["gh", "release", "create", tag, *files, "--title", f"{meta['displayName']} {version}",
+                                  "--notes", notes, "--target", os.environ["GITHUB_SHA"]], capture_output=True, text=True)
+              if r.returncode != 0 and "already exists" in (r.stderr + r.stdout):
+                  print(f"{tag}: already released (by another run)")
+                  continue
+              if r.returncode != 0:
+                  print(r.stdout + r.stderr)
+                  raise SystemExit(r.returncode)
               print(f"{tag}: released")
           PY
       - name: Refresh the combined listing (vpm.etworks.xyz)
