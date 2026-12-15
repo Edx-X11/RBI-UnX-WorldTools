@@ -1,5 +1,10 @@
 # Changelog: RBI UnX City
 
+
+## 1.1.1 (2026-12-15)
+
+- The railway bridge's cantilever arms now reach 24 m from each tower and narrow towards their tips, with four panels of bracing. The bridge is 222 m end to end.
+- Builders can place the viaduct and the bridge anywhere, at any heading (`CreateViaduct(position, yaw)`, `CreateBridge(position, yaw)`), and set a tunnel portal's opening width.
 ## 1.1.0 (2026-12-15)
 
 - New train: cab cars at both ends with raked windscreens, headlamps on the front, red tail lamps on the back and a lit destination panel; rounded roofs; separate lit windows with doors; a Rose band along the sides; bogies with round wheels, gangways between the cars, roof vents and a diamond pantograph that reaches the wire. One mesh per carriage.
