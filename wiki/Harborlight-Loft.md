@@ -1,26 +1,27 @@
 # RBI Harborlight Loft
 
-Rebuild Harborlight Loft, E_DX's cozy harbour world, from scratch, in the world's own layout. Use **EDX Assets > RBI Hub > Harborlight Loft** (or the **EDX Assets > Harborlight Loft** menu). It needs **RBI UnX City** 1.1.0 or newer (VCC adds it for you) for the railway and its mesh tools, and uses [RBI Weathered](https://github.com/Edx-X11/RBI-Seedgen/wiki/Weathered) for aged stone and timber when that's installed.
+Rebuild Harborlight Loft, E_DX's cozy harbour world, from scratch, in the original world's own layout. Use **EDX Assets > RBI Hub > Harborlight Loft** (or the **EDX Assets > Harborlight Loft** menu). It needs **RBI UnX City** 1.1.0 or newer (VCC adds it for you) for the train and its mesh tools, and uses [RBI Weathered](https://github.com/Edx-X11/RBI-Seedgen/wiki/Weathered) for aged quay stone when that's installed.
 
-Everything is made by the builders: no models, textures or other assets are copied from the original world.
+The builders are ported from the editor scripts that made the original world, so the shapes, positions and generated textures match it. Nothing is copied from any other asset: every mesh and texture is made by the builders.
 
 ## Build it all, or part by part
 
-**Build Harborlight Loft** builds every part below under one *Harborlight Loft* object, round the origin of the open scene. Each part also has its own button, and building a part again replaces the old one, so you can rebuild just the pier after changing something. Undo works as normal.
+**Build Harborlight Loft** builds every part below under one *Harborlight Loft* object, round the origin of the open scene. It takes a minute. Each part also has its own button, and building a part again replaces the old one.
 
 | Part | What it builds |
 |---|---|
-| **Harbour Water** | The sea round the harbour, at y −0.14. Swap its material for your favourite water shader if you have one. |
-| **Harbour Pier** | The dark slate deck under the lobby (at the origin), the Media Lounge (x −35), the Bedroom (x +35) and the spawn foyer, with walkways between them, lighter coping, timber piles and amber bollards. Walkable. |
-| **Quay and Promenade** | The quay wall, the promenade with its railing, streetlights with baked warm (2700 K) lights, trees, and a two-lane road with kerbs and markings between the two headland tunnels. Walkable. |
-| **Quay Steps** | Two stone stairs from the pier walkways up to the promenade, with handrails. |
-| **Coastline** | The two headlands with grass and heather on top, reefs and skerries out in the water, and a road tunnel portal in each headland. |
-| **Lighthouse Island** | A rocky island with a banded red and white lighthouse, a lit lamp room, and two beams turning every 12 seconds on the server clock, so everyone sees the same, plus the keeper's cottage. |
-| **DJ Island and Causeway** | The island where the rooftop DJ suite stands, with a shingle shore, a stone landing stage, and a railed timber causeway on stone piers from the lobby deck. Walkable. |
-| **Railway Bridge** | RBI UnX City's red cantilever bridge and train, north to south into the right headland, like the original. |
+| **Harbour Water** | One sea plane for the harbour and the open sea (x ±220, z −260 to 12) at y −0.14. Swap *Mat_Harbour_Sea* for your favourite water shader if you have one. |
+| **Harbour Pier** | The dark slate deck under the lobby (at the origin), the Media Lounge (x −35), the Bedroom (x +35) and the spawn foyer, with walkways, lighter coping, timber piles and amber bollards. Walkable. |
+| **Quay and Promenade** | The quay wall and copestones (the harbour edge at z 11.38), the promenade pavement with the railing, lamps every 11 m and trees, kerbs, a two-lane road with yellow centre dashes and the town-side pavement, running to the road tunnels and into them. Walkable. |
+| **Quay Steps** | Two stone stairs from the pier walkways up to the promenade, with handrails. Walkable. |
+| **Coastline** | The big left headland: a low rocky foreshore, then a ledged cliff with buttresses and gullies rising to a 30–38 m grass and heather plateau. The lower right headland. The northern rocky shore either side of a channel to the open sea. Waterline boulders and talus, skerries, sea stacks and foam. Clear water is kept round the walkway, the islands, the causeway, the channel and the bridge. |
+| **Lighthouse Island** | A rocky island with a flat top, a Scottish-style lighthouse (white with two red bands, a black gallery and lantern with a warm lamp), the keeper's cottage, and two soft beams turning once every 10 s on the server clock, so everyone sees the same sweep. |
+| **DJ Island and Causeway** | The island for the rooftop DJ suite with its rocky plinth, a stone landing stage with a rope rail, a flagstone path to the suite's front door, and a timber causeway on pile bents with rope rails and four small lanterns from the lobby deck. The landing stage and the causeway are walkable. |
+| **Hills and Road Tunnels** | Three rolling ranges behind the town with wings coming forward past x ±125 to meet the headlands, and a road tunnel into each wing at x ±130: a granite headwall with an arched portal, a short tube fading to black with dim lamps, and a hill cap. |
+| **Railway Bridge and Train** | Three red double-diamond cantilever towers over the open water with suspended truss spans, granite caissons and approach piers; a stone viaduct over the right headland, the quay and the road; a granite portal behind the town; and a green three-car train crossing from the portal to the far end and back every 160 s on the server clock. |
 
-North is −z (out to sea) and the city side is +z. After building, add RBI Atmos's daylight and sky for Harborlight's dusk, then bake the lighting.
+North is −z (out to sea) and the town side is +z. The coast, hills and bridge are distant scenery: not walkable, no shadows, cheap to draw. After building, add RBI Atmos's daylight and sky for Harborlight's dusk, then bake the lighting.
 
 ## Coming next
 
-This first version builds the harbour everything else sits on. Later versions add the loft building (lobby, suites, foyer, rooftop DJ suite), its rooms and furniture, the park and woods, and the rest of the town.
+This version builds the harbour everything else sits on. Later versions add the loft building (lobby, suites, foyer, rooftop DJ suite), its rooms and furniture, the pier house, the park and woods, and the rest of the town.
