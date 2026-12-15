@@ -2,9 +2,11 @@
 // LICENSE.md in the package. The town's blocks are laid out as in the original world (its skyline and horizon buildings); the
 // windows are generated. The fog and ambient light are the original world's settings.
 #if UNITY_EDITOR
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using Object = UnityEngine.Object;
 using UnityEngine.Rendering;
 using static RBI.Harborlight.HL;
 
@@ -162,6 +164,15 @@ namespace RBI.Harborlight
             l.type = LightType.Directional; l.color = new Color(1f, 0.64f, 0.46f); l.intensity = 0.85f; l.shadows = LightShadows.Soft;
             l.lightmapBakeType = LightmapBakeType.Mixed;
             RenderSettings.sun = l;
+            // Any other directional light (the scene's default, say) would put a midday sun and its glint on the sea: switch it off.
+            var off = new List<string>();
+            foreach (Light o in Object.FindObjectsOfType<Light>())
+                if (o != l && o.type == LightType.Directional && o.enabled && o.gameObject.activeInHierarchy && o.gameObject.scene == part.gameObject.scene)
+                {
+                    Undo.RecordObject(o.gameObject, "Dusk Light and Fog");
+                    o.gameObject.SetActive(false);
+                    off.Add(o.name);
+                }
             // A dusk sky, unless the scene already has one of its own (RBI Atmos's, say).
             Material sky = RenderSettings.skybox;
             if (sky == null || sky.name == "Default-Skybox")
@@ -182,7 +193,9 @@ namespace RBI.Harborlight
             ResetMaterials();                                                  // the generated textures follow the new fog colour
             EditorSceneManager.MarkSceneDirty(part.gameObject.scene);
             Done(part.gameObject, "Dusk Light and Fog: the original world's mauve fog (exponential squared, density 0.011) and ambient light, " +
-                                  "a low warm sun over the open sea, and a dusk sky if the scene had none. These are scene settings " +
+                                  "a low warm sun over the open sea, and a dusk sky if the scene had none" +
+                                  (off.Count > 0 ? "; switched off the scene's other directional light (" + string.Join(", ", off) + ") so only the dusk sun lights the harbour" : "") +
+                                  ". These are scene settings " +
                                   "(Window > Rendering > Lighting).");
         }
     }

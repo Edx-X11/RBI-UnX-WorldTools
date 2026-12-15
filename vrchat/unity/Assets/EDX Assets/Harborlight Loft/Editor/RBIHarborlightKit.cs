@@ -386,7 +386,7 @@ namespace RBI.Harborlight
             m.grass.SetTextureScale("_DetailAlbedoMap", new Vector2(0.08f, 0.08f));
             m.grass.EnableKeyword("_DETAIL_MULX2");
             m.rockTri = Triplanar("Mat_Harbour_RockTriplanar", RockTileTex(), 0.11f);
-            m.sea = Std("Mat_Harbour_Sea", new Color(0.20f, 0.29f, 0.42f), 0.92f, 0.05f, null);
+            m.sea = Std("Mat_Harbour_Sea", new Color(0.20f, 0.29f, 0.42f), 0.82f, 0.05f, null);
             m.tunnelLamp = Std("Mat_Harbour_TunnelLampDim", new Color(0.9f, 0.75f, 0.5f), 0.3f, 0f, null);
             Emissive(m.tunnelLamp, new Color(0.55f, 0.40f, 0.22f), null);
             Color red = new Color(0xB0 / 255f, 0x30 / 255f, 0x2A / 255f);                       // Forth Bridge red
