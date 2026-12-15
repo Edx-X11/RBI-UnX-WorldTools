@@ -21,7 +21,7 @@ namespace RBI.Harborlight
         public static readonly Vector2 LighthouseXZ = new Vector2(46.8f, -60.6f);
         public const float LighthouseBaseY = 3.0f;
         public const float QuayEdgeZ = 11.38f;
-        // The rooftop DJ suite's footprint on its island (the suite itself comes in a later version).
+        // The rooftop DJ suite's footprint on its island (the tower itself is built by DJ Tower and Rooftop).
         public static readonly Bounds DJTower = new Bounds(new Vector3(0f, 5.7f, -48f), new Vector3(18.8f, 16f, 14.8f));
         public const float DoorX = 2.6f, DoorStepZ = 1.45f, DoorStepY = 0.52f;
 

@@ -4,8 +4,12 @@
 //   Build Harborlight Loft          every part below under one "Harborlight Loft" object
 //   Harbour Water                   one sea plane for the harbour and the open sea
 //   Harbour Pier                    slate deck under the lobby and the two suites, walkways, coping, piles, amber bollards
+//   Loft Pavilions                  the lobby and the two suites: shells at the original sizes, slate and walnut cladding
+//   Pavilion Roofs                  gravel, flashing, plant, vents, the sign, a dish, an aerial, a skylight, string lights
+//   DJ Tower and Rooftop            the tower on the DJ island and its covered pavilion and glass-railed terrace
+//   Spawn Pier House                the arrival foyer as a brick and timber harbour house on piles, with a boardwalk to the lobby
 //   Quay and Promenade              quay wall, promenade with railing, lamps and trees, the road and its kerbs, to the tunnels
-//   Quay Steps                      two stone stairs from the pier walkways up to the promenade
+//   Quay Steps                      a stone flight along the quay beside each suite, with a jetty, handrail, lamps, life ring
 //   Coastline                       the ledged left headland, the right headland, the northern shore, boulders, skerries, sea stacks, foam
 //   Lighthouse Island               the island, the banded lighthouse with turning beams, the keeper's cottage
 //   DJ Island and Causeway          the island for the rooftop DJ suite, its landing stage and the timber causeway
@@ -43,9 +47,10 @@ namespace RBI.Harborlight
         // Pavilions: x and z centre, half sizes. The lobby, the Media Lounge, the Bedroom, the spawn foyer.
         public static readonly Vector4[] Pavilions =
         {
-            new Vector4(0f, 0f, 3.6f, 4.1f), new Vector4(-35f, 0f, 3.6f, 4.1f), new Vector4(35f, 0f, 3.6f, 4.1f), new Vector4(15.6f, -15.6f, 2.6f, 2.6f),
+            new Vector4(0f, 0f, 3.7f, 4.2f), new Vector4(-35f, 0f, 3.8f, 3.3f), new Vector4(35f, 0f, 3.6f, 3.2f),
         };
-        public static readonly float[] StepsX = { -17.5f, 17.5f };
+        // The railing gaps at the top of the two quay stairs (the original's: beside the suites' decks).
+        public static readonly float[] StepsX = { -43.52f, 43.32f };
 
         // Harborlight's colours.
         public static readonly Color Slate = new Color(0.15f, 0.155f, 0.165f), SlateLight = new Color(0.32f, 0.33f, 0.34f),
@@ -193,15 +198,15 @@ namespace RBI.Harborlight
         public static void BuildAll()
         {
             if (!EditorUtility.DisplayDialog("Build Harborlight Loft",
-                "Builds the harbour round the origin of the open scene, in Harborlight Loft's own layout: the sea, the pier, the quay and " +
-                "promenade, the steps, the coastline, both islands, the hills and road tunnels, the town, the railway bridge with its train, and the dusk light and fog. This " +
+                "Builds the harbour round the origin of the open scene, in Harborlight Loft's own layout: the sea, the pier, the loft pavilions and their roofs, the spawn pier house, the quay and " +
+                "promenade, the steps, the coastline, both islands, the DJ tower and its rooftop, the hills and road tunnels, the town, the railway bridge with its train, and the dusk light and fog. This " +
                 "takes a minute. Parts you built before are rebuilt.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
-            Dusk(); Water(); Pier(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Hills(); Town(); Railway();
+            Dusk(); Water(); Pier(); Loft(); Roofs(); PierHouse(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Rooftop(); Hills(); Town(); Railway();
             Undo.CollapseUndoOperations(group);
             Done(Root().gameObject, "Built the harbour. Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
-                                    "then bake the lighting. The loft building comes in a later version of this package.");
+                                    "then bake the lighting. The interiors come in a later version of this package.");
         }
 
         // ------------------------------------------------------------ water
@@ -238,11 +243,9 @@ namespace RBI.Harborlight
             foreach (Vector4 p in Pavilions)
                 r.Add(new Rect2(p.x - p.z - PierLip, p.x + p.z + PierLip, p.y - p.w - PierLip, p.y + p.w + PierLip));
             float hw = WalkWidth * 0.5f;
-            Vector4 lobby = Pavilions[0], media = Pavilions[1], bed = Pavilions[2], foyer = Pavilions[3];
+            Vector4 lobby = Pavilions[0], media = Pavilions[1], bed = Pavilions[2];
             r.Add(new Rect2(media.x + media.z + PierLip, lobby.x - lobby.z - PierLip, -hw, hw));          // lobby to the Media Lounge
             r.Add(new Rect2(lobby.x + lobby.z + PierLip, bed.x - bed.z - PierLip, -hw, hw));              // lobby to the Bedroom
-            r.Add(new Rect2(foyer.x - hw, foyer.x + hw, foyer.y + foyer.w + PierLip, -hw));                // foyer to the walkway
-            foreach (float sx in StepsX) r.Add(new Rect2(sx - 1.4f, sx + 1.4f, hw, QuayZ - 3.1f));       // spurs to the quay steps
             return r;
         }
 
@@ -285,8 +288,8 @@ namespace RBI.Harborlight
                 Plain("Pier Slate", Slate, 0.32f), Plain("Pier Coping", SlateLight, 0.25f), Aged("Pier Piles", Timber, 0.7f),
                 Plain("Bollard Charcoal", Charcoal, 0.45f, 0.6f), Glow("Bollard Amber", Amber, 1.6f),
             }, true);
-            Done(part, "Harbour Pier: slate deck under the lobby (at the origin), the Media Lounge (x -35), the Bedroom (x +35) and the spawn foyer, " +
-                       "with walkways between them, coping, timber piles and amber bollards. Walkable.");
+            Done(part, "Harbour Pier: slate deck under the lobby (at the origin), the Media Lounge (x -35) and the Bedroom (x +35), 1.6 m " +
+                       "round each, with walkways between them, coping, timber piles and amber bollards. Walkable.");
         }
 
         // ------------------------------------------------------------ quay and promenade
@@ -317,7 +320,7 @@ namespace RBI.Harborlight
             // The railing along the quay edge (z 12), with gaps at the top of each stair.
             const float railZ = 12.0f;
             var gaps = new List<Vector2>();
-            foreach (float sx in StepsX) gaps.Add(new Vector2(sx - 1.3f, sx + 1.3f));
+            foreach (float sx in StepsX) gaps.Add(new Vector2(sx - 0.66f, sx + 0.66f));
             gaps.Add(new Vector2(ry, ry));
             float segStart = -ry;
             foreach (Vector2 g in gaps)
@@ -385,27 +388,128 @@ namespace RBI.Harborlight
         [MenuItem(Menu + "Quay Steps", false, 23)]
         public static void Steps()
         {
-            var part = Part("Quay Steps");
-            var b = new B.Builder(2);
-            const int risers = 10;
-            float zFoot = QuayZ - 3.1f, run = 3.1f, width = 2.4f;
-            float rise = (LandY - DeckTop) / risers, tread = run / risers;
-            foreach (float sx in StepsX)
+            var part = Part("Quay Steps").transform;
+            Mats m = Materials();
+            for (int i = 0; i < 2; i++)
             {
-                for (int i = 0; i < risers; i++)
+                float sgn = i == 0 ? -1f : 1f;
+                Vector4 p = Pavilions[i == 0 ? 1 : 2];
+                float outer = sgn < 0 ? p.x - p.z - PierLip : p.x + p.z + PierLip, deckZ1 = p.y + p.w + PierLip;
+                Flight(part, m, sgn, StepsX[i], outer, deckZ1);
+            }
+            Done(part.gameObject, "Quay Steps: a stone flight along the quay wall beside each suite's deck, from a bottom landing joined to the " +
+                                  "deck by a slate jetty up to a top landing flush with the coping and a gap in the railing; an iron handrail, a " +
+                                  "lamp at the top, a lantern and a life ring at the bottom. Walkable.");
+        }
+
+        const float Tread = 0.28f, StepWidth = 1.2f, GapHalf = 0.6f, LandingLen = 1.6f;
+        const int Risers = 10;
+
+        /// One flight, as the original world's (CozyHarbourLayoutStepsRoofs): along the quay wall, rising away from the deck.
+        static void Flight(Transform part, Mats m, float s, float g, float outer, float deckZ1)
+        {
+            Transform t = Child(part, s < 0 ? "Steps by the Media Lounge" : "Steps by the Bedroom");
+            float y0 = DeckTop, yTop = LandY, zq = QuayZ;
+            float r = (yTop - y0) / Risers, run = Tread * (Risers - 1);
+            float xs = g - s * (GapHalf + run), xl = xs - s * LandingLen, xTopEnd = g + s * GapHalf;
+            float zw = zq - 0.004f, zo = zq - StepWidth;
+            Material brick = Plain("Quay Brick", new Color(0.36f, 0.22f, 0.18f), 0.15f);
+            var st = new Multi();
+            BX(st.Use(brick), xl, xs, -1.2f, y0 - 0.05f, zo, zw); BX(st.Use(m.quayStone), xl, xs, y0 - 0.05f, y0, zo, zw);
+            for (int i = 1; i < Risers; i++)
+            {
+                float xa = xs + s * (i - 1) * Tread, xb = xs + s * i * Tread, yi = y0 + i * r;
+                BX(st.Use(brick), xa, xb, -1.2f, yi - 0.05f, zo, zw);
+                BX(st.Use(m.quayStone), xa - s * 0.025f, xb, yi - 0.05f, yi, zo - 0.025f, zw);
+            }
+            BX(st.Use(brick), xs + s * run, xTopEnd, -1.2f, yTop - 0.05f, zo, zw);
+            BX(st.Use(m.quayStone), xs + s * run - s * 0.025f, xTopEnd, yTop - 0.05f, yTop, zo - 0.025f, zw);
+            GameObject stone = EmitNear(st, t, "HL_QuaySteps_" + (s < 0 ? "Media" : "Bedroom") + "_Stone", true);
+            if (stone != null) stone.AddComponent<MeshCollider>().sharedMesh = stone.GetComponent<MeshFilter>().sharedMesh;
+            // The slate jetty from the deck to the bottom landing.
+            float jx0 = Mathf.Min(xl, xs), jx1 = Mathf.Max(xl, xs);
+            if (s > 0 && jx0 > outer - 1.3f) jx0 = outer - 1.4f;
+            if (s < 0 && jx1 < outer + 1.3f) jx1 = outer + 1.4f;
+            float jz0 = deckZ1 + 0.004f;
+            var jt = new Multi();
+            BX(jt.Use(Plain("Pier Slate", Slate, 0.32f)), jx0, jx1, y0 - 0.08f, y0, jz0, zo);
+            BX(jt.Use(Plain("Pier Fascia", new Color(0.085f, 0.09f, 0.095f), 0.2f)), jx0 + 0.02f, jx1 - 0.02f, -0.75f, y0 - 0.08f, jz0, zo - 0.02f);
+            Material coping = Plain("Pier Coping", SlateLight, 0.25f);
+            BX(jt.Use(coping), jx0, jx0 + 0.12f, y0, y0 + 0.1f, jz0, zo); BX(jt.Use(coping), jx1 - 0.12f, jx1, y0, y0 + 0.1f, jz0, zo);
+            GameObject jetty = EmitNear(jt, t, "HL_QuaySteps_" + (s < 0 ? "Media" : "Bedroom") + "_Jetty", true);
+            if (jetty != null) jetty.AddComponent<MeshCollider>().sharedMesh = jetty.GetComponent<MeshFilter>().sharedMesh;
+            // A black iron handrail on the water side, round the flight and the top landing.
+            System.Func<float, float> Surf = x => { float d = s * (x - xs); if (d < 0f) return y0; if (d >= run) return yTop; return y0 + (Mathf.Floor(d / Tread) + 1) * r; };
+            System.Func<float, float> Rail = x => { float d = s * (x - xs); if (d < 0f) return y0 + 0.9f; if (d >= run) return yTop + 0.9f; return y0 + r + d * (r / Tread) + 0.9f; };
+            float zh = zo + 0.06f, xc = xTopEnd - s * 0.05f;
+            var hr = new Multi();
+            MeshBuilder ir = hr.Use(Plain("Railing Iron", Charcoal, 0.4f, 0.6f));
+            float[] px = { xs - s * 0.25f, xs + s * 0.14f, xs + s * run * 0.5f, xs + s * (run + 0.12f), xc };
+            foreach (float x in px) Rod(ir, new Vector3(x, Surf(x), zh), new Vector3(x, Rail(x) + 0.02f, zh), 0.022f, 6);
+            Rod(ir, new Vector3(xc, yTop, zw - 0.06f), new Vector3(xc, yTop + 0.92f, zw - 0.06f), 0.022f, 6);
+            foreach (float dy in new[] { 0f, -0.45f })
+            {
+                Vector3 a = new Vector3(px[0], Rail(px[0]) + dy, zh), b = new Vector3(xs, y0 + r + 0.9f + dy, zh), c = new Vector3(xs + s * run, Rail(xs + s * run) + dy, zh);
+                Vector3 d = new Vector3(xc, yTop + 0.9f + dy, zh), e = new Vector3(xc, yTop + 0.9f + dy, zw - 0.06f);
+                Rod(ir, a, b, 0.024f, 6); Rod(ir, b, c, 0.024f, 6); Rod(ir, c, d, 0.024f, 6); Rod(ir, d, e, 0.024f, 6);
+            }
+            EmitNear(hr, t, "HL_QuaySteps_" + (s < 0 ? "Media" : "Bedroom") + "_Handrail", false);
+            // A lamp at the top beside the gap, a lantern and a red and white life ring at the bottom.
+            var lp = new Multi(); var lr = new Multi();
+            Vector3 lb = new Vector3(g + s * (GapHalf + 0.38f), yTop, zq + 0.3f);
+            MeshBuilder ci = lp.Use(m.castIron);
+            ci.Push(Matrix4x4.Translate(lb), () => { ci.Cylinder(0.11f, 0.09f, 0f, 0.16f, 10); ci.Cylinder(0.045f, 0.04f, 0.16f, 1.55f, 8); });
+            Lamp(lp, m, lb + Vector3.up * 1.55f, -s);
+            Lamp(lp, m, new Vector3(xl + s * 0.22f, y0, zw - 0.22f), s);
+            EmitGlow(lp, t, "HL_QuaySteps_" + (s < 0 ? "Media" : "Bedroom") + "_Lamps");
+            Vector3 rc = new Vector3(xs - s * 0.75f, y0 + 1.25f, zw - 0.075f);
+            Material red = Plain("Life Ring Red", new Color(0.78f, 0.10f, 0.08f), 0.3f), white = Plain("Life Ring White", new Color(0.93f, 0.91f, 0.87f), 0.3f);
+            for (int i = 0; i < 8; i++) ArcTorus(lr.Use(i % 2 == 0 ? red : white), rc, 0.30f, 0.06f, i * Mathf.PI / 4f, (i + 1) * Mathf.PI / 4f, 2, 6);
+            BX(lr.Use(m.castIron), rc.x - 0.04f, rc.x + 0.04f, rc.y + 0.24f, rc.y + 0.40f, zw - 0.06f, zw);
+            EmitNear(lr, t, "HL_QuaySteps_" + (s < 0 ? "Media" : "Bedroom") + "_LifeRing", false);
+        }
+
+        static void BX(MeshBuilder mb, float xa, float xb, float ya, float yb, float za, float zb) { Bx(mb, new Vector3(xa, ya, za), new Vector3(xb, yb, zb)); }
+
+        /// A partial torus in the XY plane (a ring facing ±z) from angle a0 to a1.
+        static void ArcTorus(MeshBuilder mb, Vector3 c, float R, float r, float a0, float a1, int seg, int prof)
+        {
+            int start = mb.v.Count;
+            for (int i = 0; i <= seg; i++)
+            {
+                float a = Mathf.Lerp(a0, a1, i / (float)seg);
+                Vector3 dir = new Vector3(Mathf.Cos(a), Mathf.Sin(a), 0f);
+                for (int j = 0; j <= prof; j++)
                 {
-                    float top = DeckTop + rise * (i + 1), z0 = zFoot + tread * i;
-                    b.Box(0, new Vector3(sx, (DeckTop - 0.3f + top) * 0.5f, (z0 + QuayZ + 1.2f) * 0.5f), new Vector3(width, top - DeckTop + 0.3f, QuayZ + 1.2f - z0), false);
-                }
-                foreach (float side in new[] { -1f, 1f })   // side walls with a handrail
-                {
-                    float x = sx + side * (width * 0.5f + 0.18f);
-                    b.Poly4(1, new Vector3(x, DeckTop, zFoot), new Vector3(x, DeckTop, QuayZ + 0.4f), new Vector3(x, LandY + 0.5f, QuayZ + 0.4f), new Vector3(x, DeckTop + 0.5f, zFoot), Vector3.right * side);
-                    b.Beam(1, new Vector3(x, DeckTop + 0.95f, zFoot), new Vector3(x, LandY + 0.95f, QuayZ + 0.4f), 0.06f);
+                    float b = j * Mathf.PI * 2f / prof;
+                    Vector3 n = dir * Mathf.Cos(b) + Vector3.forward * Mathf.Sin(b);
+                    mb.Vert(c + dir * R + n * r, n, new Vector2(i / (float)seg, j / (float)prof));
                 }
             }
-            Emit(part.transform, "Stairs", b, "HL Quay Steps", new[] { Aged("Quay Stone", Stone, 0.6f), Plain("Railing", Charcoal, 0.4f, 0.6f) }, true);
-            Done(part, "Quay Steps: two stone stairs from the pier walkways up to the promenade, with handrails. Walkable.");
+            for (int i = 0; i < seg; i++)
+                for (int j = 0; j < prof; j++)
+                {
+                    int a = start + i * (prof + 1) + j;
+                    mb.Quad(a, a + prof + 1, a + prof + 2, a + 1);
+                }
+        }
+
+        /// A boardwalk lantern on a post at b: collar, slim pole, scroll arm, cap and a warm diffuser.
+        public static void Lamp(Multi lp, Mats m, Vector3 b, float side)
+        {
+            MeshBuilder ir = lp.Use(m.castIron);
+            ir.Push(Matrix4x4.Translate(b), () =>
+            {
+                ir.Cylinder(0.07f, 0.06f, 0f, 0.10f, 6);
+                ir.Cylinder(0.028f, 0.024f, 0.10f, 1.05f, 6, false);
+                ir.Box(new Vector3(0f, 1.07f, 0f), new Vector3(0.06f, 0.05f, 0.06f));
+            });
+            Vector3 armEnd = b + new Vector3(side * 0.28f, 0.98f, 0f);
+            Rod(ir, b + new Vector3(0f, 0.98f, 0f), armEnd, 0.013f, 4);
+            Rod(ir, b + new Vector3(0f, 0.82f, 0f), armEnd - new Vector3(side * 0.10f, 0f, 0f), 0.010f, 4);
+            ir.Push(Matrix4x4.Translate(armEnd + Vector3.down * 0.02f), () => { ir.Cylinder(0.12f, 0.03f, 0f, 0.07f, 6); ir.Cylinder(0.115f, 0.115f, -0.02f, 0f, 6, false); });
+            MeshBuilder gl = lp.Use(m.glow);
+            gl.Push(Matrix4x4.Translate(armEnd + Vector3.down * 0.13f), () => gl.Cylinder(0.07f, 0.085f, 0f, 0.11f, 6));
         }
     }
 }

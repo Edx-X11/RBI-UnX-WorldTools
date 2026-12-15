@@ -169,6 +169,7 @@ namespace RBI.Harborlight
         public readonly MeshBuilder mb = new MeshBuilder();
         readonly List<Material> mats = new List<Material>();
         public bool Empty { get { return mats.Count == 0; } }
+        public Material[] MaterialsArray() { return mats.ToArray(); }
 
         public MeshBuilder Use(Material m)
         {
@@ -416,7 +417,7 @@ namespace RBI.Harborlight
             return new Color(Mathf.Lerp(c.r, f.r, k), Mathf.Lerp(c.g, f.g, k), Mathf.Lerp(c.b, f.b, k), c.a);
         }
 
-        static Material Std(string name, Color c, float gloss, float metal, Texture2D albedo)
+        public static Material Std(string name, Color c, float gloss, float metal, Texture2D albedo)
         {
             EnsureFolder(Gen + "/Materials");
             string path = Gen + "/Materials/" + name + ".mat";
@@ -429,7 +430,7 @@ namespace RBI.Harborlight
             return m;
         }
 
-        static void Emissive(Material m, Color e, Texture2D map)
+        public static void Emissive(Material m, Color e, Texture2D map)
         {
             m.SetColor("_EmissionColor", e);
             if (map != null) m.SetTexture("_EmissionMap", map);
@@ -490,7 +491,7 @@ namespace RBI.Harborlight
 
         // ------------------------------------------------------------ generated textures
 
-        static Texture2D SaveTex(string name, int w, int h, Color[] px, TextureWrapMode wrap, bool alpha)
+        public static Texture2D SaveTex(string name, int w, int h, Color[] px, TextureWrapMode wrap, bool alpha)
         {
             EnsureFolder(TexDir);
             string path = TexDir + "/" + name + ".png";
