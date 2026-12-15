@@ -12,6 +12,7 @@
 //   Woods                           treelines along the crests and clumps of low-poly trees on the near slopes
 //   Parked Cars                     six low-poly cars along both kerbs of the waterfront road
 //   Harborlight Central (Station)   the elevated station at the viaduct's town end: platforms, trainshed, building, sign, clock
+//   Distant Mountains               two layered ranges round the land sides, behind the hills
 //   DJ Tower and Rooftop            the tower on the DJ island and its covered pavilion and glass-railed terrace
 //   Spawn Pier House                the arrival foyer as a brick and timber harbour house on piles, with a boardwalk to the lobby
 //   Quay and Promenade              granite quay wall with copestones, rings, bollards and ladders; flagstone pavements, kerbs,
@@ -206,11 +207,11 @@ namespace RBI.Harborlight
         {
             if (!EditorUtility.DisplayDialog("Build Harborlight Loft",
                 "Builds the harbour round the origin of the open scene, in Harborlight Loft's own layout: the sea, the pier, the loft pavilions and their roofs, the spawn pier house, the quay and " +
-                "promenade, the steps, the coastline, both islands, the DJ tower and its rooftop, the hills and road tunnels, the town with the RBIndustries tower, its park, the relay station and its power line, the woods, parked cars, the railway bridge with its train and Harborlight Central station, and the dusk light and fog. This " +
+                "promenade, the steps, the coastline, both islands, the DJ tower and its rooftop, the hills and road tunnels, the distant mountains, the town with the RBIndustries tower, its park, the relay station and its power line, the woods, parked cars, the railway bridge with its train and Harborlight Central station, and the dusk light and fog. This " +
                 "takes a minute. Parts you built before are rebuilt.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
-            Dusk(); Water(); Pier(); Loft(); Roofs(); PierHouse(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Rooftop(); Hills(); Town(); HQ(); Park(); Relay(); Woods(); Cars(); Railway(); Station();
+            Dusk(); Water(); Pier(); Loft(); Roofs(); PierHouse(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Rooftop(); Hills(); Mountains(); Town(); HQ(); Park(); Relay(); Woods(); Cars(); Railway(); Station();
             Undo.CollapseUndoOperations(group);
             Done(Root().gameObject, "Built the harbour. Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
                                     "then bake the lighting. The interiors come in a later version of this package.");
