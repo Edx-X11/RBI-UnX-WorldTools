@@ -1,5 +1,9 @@
 # Changelog: RBI UnX OS
 
+## 1.0.1 (2026-12-15)
+
+- The sticky-note box holds you still while you write (needs Udon Core 1.1.3).
+
 ## 1.0.0 (2026-12-15)
 
 - First release, for the Rainy Tower flat.

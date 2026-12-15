@@ -370,6 +370,7 @@ namespace RBI.UnXOS
             field.placeholder = hint;
             field.characterLimit = OSRules.MaxNoteLength;
             field.lineType = InputField.LineType.SingleLine;
+            RBI.Core.EDXUIKit.HoldWhileTyping(field);   // you stand still while you write
             return field;
         }
 

@@ -86,11 +86,11 @@ Shader "RBI/UnX/CRT Screen"
                 // Scanlines and the RGB grille, which fade out with distance so they don't shimmer.
                 float dist = distance(_WorldSpaceCameraPos, i.wp);
                 float near = saturate(1.4 - dist * 0.6);
-                float line = 1.0 - _LineStrength * near * (0.5 + 0.5 * cos(b.y * _Lines * 6.2831853));
+                float scan = 1.0 - _LineStrength * near * (0.5 + 0.5 * cos(b.y * _Lines * 6.2831853));
                 float3 grille = float3(1, 1, 1);
                 float gx = frac(b.x * _Lines * 1.333);
                 grille = lerp(grille, float3(gx < 0.333, gx >= 0.333 && gx < 0.666, gx >= 0.666) * 2.4, _Grille * near);
-                pic *= line * grille;
+                pic *= scan * grille;
 
                 // Rolling bar, flicker, dark corners.
                 float roll = 1.0 + _Roll * 0.25 * smoothstep(0.0, 0.12, frac(b.y * 0.5 - t * 0.08)) * smoothstep(0.24, 0.12, frac(b.y * 0.5 - t * 0.08));
