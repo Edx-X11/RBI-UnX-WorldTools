@@ -6,9 +6,9 @@
 //   Harbour Pier                    slate deck under the lobby and the two suites, walkways, coping, piles, amber bollards
 //   Quay and Promenade              quay wall, promenade with railing, streetlights and trees, the road and its kerbs
 //   Quay Steps                      two stone stairs from the pier walkways up to the promenade
-//   Coastline                       the two headlands (with the road tunnels), reefs and skerries
-//   Lighthouse Island               rock island, banded lighthouse with turning beams, keeper's cottage
-//   DJ Island and Causeway          the island for the rooftop DJ suite, with a timber causeway from the lobby deck
+//   Coastline                       one landscape: the headlands with the road and rail tunnels, the far shore, both islands, skerries
+//   Lighthouse                      banded lighthouse with turning beams and the keeper's cottage, on its island
+//   DJ Island Causeway              a timber causeway from the lobby deck to the DJ island's landing stage
 //   Railway Bridge                  UnX City's cantilever bridge, placed north to south into the right headland
 // North is world -z (out to sea), the city is +z, map-left is +x. The water is at y -0.14, like Harborlight's.
 #if UNITY_EDITOR
@@ -35,7 +35,7 @@ namespace RBI.Harborlight
         // The layout, from Harborlight Loft's scene.
         public const float WaterY = -0.14f, DeckTop = -0.05f, LandY = 1.6f;
         public const float QuayZ = 9f, PromenadeZ1 = 14f, RoadZ1 = 22f, FarPavementZ1 = 26f, LandZ1 = 60f;
-        public const float RoadX0 = -44f, RoadX1 = 95f;                // the road runs into a tunnel in each headland
+        public const float RoadX0 = -44f, RoadX1 = 94f;                // the road runs into a tunnel in each headland
         public const float PierLip = 1.6f, WalkWidth = 3f;
         // Pavilions: x and z centre, half sizes. The lobby, the Media Lounge, the Bedroom, the spawn foyer.
         public static readonly Vector4[] Pavilions =
@@ -43,7 +43,9 @@ namespace RBI.Harborlight
             new Vector4(0f, 0f, 3.6f, 4.1f), new Vector4(-35f, 0f, 3.6f, 4.1f), new Vector4(35f, 0f, 3.6f, 4.1f), new Vector4(15.6f, -15.6f, 2.6f, 2.6f),
         };
         public static readonly Vector3 LighthouseIsland = new Vector3(36f, 0f, -78f), DJIsland = new Vector3(0f, 0f, -48f);
-        public static readonly Vector3 BridgeCentre = new Vector3(-58f, 0f, -100f);
+        // The bridge runs north to south from the far shore into the right headland's promontory. It is 222 m end to end.
+        public static readonly Vector3 BridgeCentre = new Vector3(-68f, 0f, -150f);
+        public const float BridgeHalf = 111f, RailY = 14.45f, RailPortalTop = RailY + 12f, RoadY = LandY - 0.12f + 0.45f, RoadPortalTop = RoadY + 12f;
         public static readonly float[] StepsX = { -17.5f, 17.5f };
 
         // Harborlight's colours.
@@ -119,9 +121,10 @@ namespace RBI.Harborlight
         }
 
         /// A part under the root, replaced if it was built before, so each builder can be run again.
-        public static GameObject Part(string name)
+        public static GameObject Part(string name, params string[] oldNames)
         {
             Transform root = Root();
+            foreach (string o in oldNames) { Transform t = root.Find(o); if (t != null) Undo.DestroyObjectImmediate(t.gameObject); }
             Transform old = root.Find(name);
             if (old != null) Undo.DestroyObjectImmediate(old.gameObject);
             var go = new GameObject(name);
@@ -191,8 +194,8 @@ namespace RBI.Harborlight
         public static void BuildAll()
         {
             if (!EditorUtility.DisplayDialog("Build Harborlight Loft",
-                "Builds the harbour round the origin of the open scene: water, pier, quay and promenade, steps, coastline, the two islands, " +
-                "the lighthouse and the railway bridge. Parts you built before are rebuilt. Undo works as normal.", "Build", "Cancel")) return;
+                "Builds the harbour round the origin of the open scene: water, pier, quay and promenade, steps, the coastline with its " +
+                "islands, the lighthouse, the DJ island causeway and the railway bridge. Parts you built before are rebuilt. Undo works as normal.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
             Water(); Pier(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Railway();
@@ -394,62 +397,217 @@ namespace RBI.Harborlight
 
         // ------------------------------------------------------------ coastline
 
+        /// A tunnel cut into the landscape: its mouth, the way it goes in, its half width, and the top of its stone block.
+        struct Bore
+        {
+            public Vector2 mouth, dir; public float half, top, floor;
+            public Bore(float x, float z, float dx, float dz, float half, float top, float floor)
+            { mouth = new Vector2(x, z); dir = new Vector2(dx, dz); this.half = half; this.top = top; this.floor = floor; }
+        }
+
+        const float GridX0 = -200f, GridX1 = 230f, GridZ0 = -312f, GridZ1 = 141f, Cell = 3f, SeaFloor = -4f;
+        static readonly float BoreDepth = R.TunnelDepth + 6f;
+
+        static Bore[] Bores()
+        {
+            float north = BridgeCentre.z - BridgeHalf, south = BridgeCentre.z + BridgeHalf, road = (PromenadeZ1 + RoadZ1) * 0.5f;
+            return new[]
+            {
+                new Bore(RoadX0, road, -1, 0, 9f, RoadPortalTop, LandY - 0.35f),
+                new Bore(RoadX1, road, 1, 0, 9f, RoadPortalTop, LandY - 0.35f),
+                new Bore(BridgeCentre.x, south, 0, 1, 14f, RailPortalTop, RailY - 0.6f),
+                new Bore(BridgeCentre.x, north, 0, -1, 14f, RailPortalTop, RailY - 0.6f),
+            };
+        }
+
+        static float Hash(int x, int z)
+        {
+            unchecked
+            {
+                uint h = (uint)(x * 374761393 + z * 668265263);
+                h = (h ^ (h >> 13)) * 1274126177u;
+                return ((h ^ (h >> 16)) & 0xffffff) / 16777215f;
+            }
+        }
+
+        static float ValueNoise(float x, float z)
+        {
+            int xi = Mathf.FloorToInt(x), zi = Mathf.FloorToInt(z);
+            float fx = x - xi, fz = z - zi;
+            fx = fx * fx * (3f - 2f * fx); fz = fz * fz * (3f - 2f * fz);
+            float a = Mathf.Lerp(Hash(xi, zi), Hash(xi + 1, zi), fx), b = Mathf.Lerp(Hash(xi, zi + 1), Hash(xi + 1, zi + 1), fx);
+            return Mathf.Lerp(a, b, fz) * 2f - 1f;
+        }
+
+        /// Smooth noise in -1..1, in four octaves.
+        public static float Fbm(float x, float z)
+        {
+            float sum = 0f, amp = 0.5f, f = 1f;
+            for (int i = 0; i < 4; i++) { sum += amp * ValueNoise(x * f + i * 17.3f, z * f - i * 9.1f); amp *= 0.5f; f *= 2.03f; }
+            return sum / 0.9375f;
+        }
+
+        /// Two inside distances joined with a rounded corner of radius r.
+        static float RoundMin(float a, float b, float r)
+        {
+            if (a < r && b < r) return r - new Vector2(r - a, r - b).magnitude;
+            return Mathf.Min(a, b);
+        }
+
+        /// A smooth union of two inside distances.
+        static float SmoothMax(float a, float b, float k)
+        {
+            float h = Mathf.Clamp01(0.5f + 0.5f * (a - b) / k);
+            return Mathf.Lerp(b, a, h) + k * h * (1f - h);
+        }
+
+        /// A wobbly coastline: how far the coast is pushed in or out at (x, z).
+        static float Wobble(float x, float z) { return Fbm(x * 0.02f + 3f, z * 0.02f + 11f) * 9f + Fbm(x * 0.07f, z * 0.07f) * 3f; }
+
+        /// Hill tops: higher further inland, rolling.
+        static float HillTop(float x, float z, float sd, float baseTop)
+        {
+            return baseTop + Fbm(x * 0.012f + 50f, z * 0.012f - 30f) * 10f + Fbm(x * 0.05f, z * 0.05f + 70f) * 2.5f + Mathf.Min(sd, 80f) * 0.12f;
+        }
+
+        static float Rise(float sd, float top) { return SeaFloor + (top - SeaFloor) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-5f, 7f, sd)); }
+
+        /// An island with a flat top of `top` inside `flat` metres, down to the sea bed by `edge`.
+        static float Island(float x, float z, Vector3 c, float flat, float edge, float top, float rough)
+        {
+            float d = new Vector2(x - c.x, z - c.z).magnitude + Fbm(x * 0.08f, z * 0.08f) * rough;
+            if (d >= edge) return SeaFloor;
+            float t = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(edge, flat, d));
+            float h = Mathf.Lerp(SeaFloor, top, t);
+            if (d > flat) h += Fbm(x * 0.25f + 40f, z * 0.25f) * 0.9f * (1f - t) * t * 4f;   // crags on the slope, never on the top
+            return h;
+        }
+
+        /// The height of the ground at (x, z): sea bed, the town's land behind the quay, the headlands and the far shore, the islands.
+        public static float Height(float x, float z)
+        {
+            float roll = Fbm(x * 0.012f + 50f, z * 0.012f - 30f), wob = Wobble(x, z);
+            float h = SeaFloor;
+            // The town's land behind the quay, under the promenade, rising gently into hills beyond.
+            if (x >= RoadX0 && x <= RoadX1 && z > QuayZ + 1f)
+                h = LandY - 0.35f + Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(LandZ1, LandZ1 + 80f, z)) * (8f + roll * 4f);
+            // The right headland (map-right, -x), with a promontory reaching north for the railway bridge.
+            float southRail = BridgeCentre.z + BridgeHalf;
+            float main = RoundMin(RoadX0 - 3f - x, z - 4f, 22f);
+            float prom = RoundMin(RoundMin(x - (BridgeCentre.x - 40f), BridgeCentre.x + 22f - x, 12f), z - southRail, 18f);
+            float right = SmoothMax(main, prom, 12f) + wob;
+            h = Mathf.Max(h, Rise(right, HillTop(x, z, right, 28f)));
+            // The left headland (map-left, +x).
+            float left = RoundMin(x - (RoadX1 + 3f), z + 20f, 26f) + wob;
+            h = Mathf.Max(h, Rise(left, HillTop(x, z, left, 26f)));
+            // The far shore, where the bridge comes from.
+            float north = BridgeCentre.z - BridgeHalf;
+            float far = RoundMin(RoundMin(north - 3f - z, x - (BridgeCentre.x - 75f), 30f), BridgeCentre.x + 70f - x, 30f) + wob;
+            h = Mathf.Max(h, Rise(far, HillTop(x, z, far, 26f)));
+            // The two islands, with flat tops for the lighthouse and the DJ suite.
+            h = Mathf.Max(h, Island(x, z, LighthouseIsland, 9.5f, 15.5f, 3f, 1.6f));
+            h = Mathf.Max(h, Island(x, z, DJIsland, 8f, 13.5f, 2f, 1.2f));
+            // Skerries: low rocks out in the water, kept clear of the pier, the causeway and the bridge.
+            var rnd = new System.Random(7);
+            for (int i = 0; i < 22; i++)
+            {
+                var c = new Vector3(-150f + (float)rnd.NextDouble() * 330f, 0f, -230f + (float)rnd.NextDouble() * 210f);
+                float r = 2.5f + (float)rnd.NextDouble() * 4f, peak = 0.3f + (float)rnd.NextDouble() * 2f;
+                if (Mathf.Abs(c.x - BridgeCentre.x) < 14f + r) continue;
+                if (c.x > -50f && c.x < 50f && c.z > -30f) continue;
+                if (Mathf.Abs(c.x) < 8f + r && c.z > DJIsland.z) continue;
+                if ((c - LighthouseIsland).magnitude < 22f || (c - DJIsland).magnitude < 20f) continue;
+                float d = new Vector2(x - c.x, z - c.z).magnitude + Fbm(x * 0.3f, z * 0.3f) * 0.8f;
+                if (d < r) h = Mathf.Max(h, SeaFloor + (peak - SeaFloor) * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(r, r * 0.25f, d)));
+            }
+            // The tunnels: the ground covers each tunnel block (at least up to its top, blending into the hill round it), and stays
+            // below the tunnel floor in front of the mouth, so nothing stands in the opening.
+            foreach (Bore t in Bores())
+            {
+                Vector2 rel = new Vector2(x, z) - t.mouth;
+                float along = Vector2.Dot(rel, t.dir), lateral = Mathf.Abs(rel.x * t.dir.y - rel.y * t.dir.x);
+                if (along > 0.5f)
+                {
+                    float outside = Mathf.Max(lateral - (t.half + 1.5f), along - (BoreDepth + 1.5f));
+                    float w = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0f, 10f, outside));
+                    if (w > 0f) h = Mathf.Max(h, Mathf.Lerp(h, t.top - 0.3f, w));
+                }
+                else if (along > -30f && lateral < t.half + 2f) h = Mathf.Min(h, t.floor);
+            }
+            return h;
+        }
+
+        static bool InBore(float x, float z)
+        {
+            foreach (Bore t in Bores())
+            {
+                Vector2 rel = new Vector2(x, z) - t.mouth;
+                float along = Vector2.Dot(rel, t.dir), lateral = Mathf.Abs(rel.x * t.dir.y - rel.y * t.dir.x);
+                if (along > 0f && along < BoreDepth && lateral < t.half) return true;
+            }
+            return false;
+        }
+
         [MenuItem(Menu + "Coastline", false, 24)]
         public static void Coastline()
         {
             var part = Part("Coastline");
-            // Submeshes: 0 rock, 1 grass, 2 heather.
-            var b = new B.Builder(3);
-            // Right headland (map-right, -x): the railway and the road go into it.
-            Rock(b, 0, 1, new Vector3(-78f, -2f, 10f), new Vector3(36f, 20f, 40f), 101);
-            Rock(b, 0, 1, new Vector3(-70f, -2f, -22f), new Vector3(26f, 13f, 22f), 102);
-            Rock(b, 0, 2, new Vector3(-104f, -2f, 40f), new Vector3(30f, 28f, 30f), 103);
-            // Left headland (map-left, +x), with the road tunnel out the other side.
-            Rock(b, 0, 1, new Vector3(122f, -2f, 18f), new Vector3(34f, 24f, 42f), 201);
-            Rock(b, 0, 2, new Vector3(104f, -2f, -26f), new Vector3(28f, 14f, 26f), 202);
-            Rock(b, 0, 1, new Vector3(150f, -2f, 56f), new Vector3(36f, 34f, 34f), 203);
-            // Reefs and skerries out in the water.
-            var rnd = new System.Random(7);
-            for (int i = 0; i < 16; i++)
+            // Submeshes: 0 rock, 1 grass, 2 heather, 3 shingle.
+            var b = new B.Builder(4);
+            int nx = Mathf.RoundToInt((GridX1 - GridX0) / Cell), nz = Mathf.RoundToInt((GridZ1 - GridZ0) / Cell);
+            var hs = new float[nx + 1, nz + 1];
+            for (int i = 0; i <= nx; i++) for (int j = 0; j <= nz; j++) hs[i, j] = Height(GridX0 + i * Cell, GridZ0 + j * Cell);
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    float x = GridX0 + i * Cell, z = GridZ0 + j * Cell;
+                    float h00 = hs[i, j], h10 = hs[i + 1, j], h11 = hs[i + 1, j + 1], h01 = hs[i, j + 1];
+                    if (Mathf.Max(Mathf.Max(h00, h10), Mathf.Max(h11, h01)) <= SeaFloor + 0.05f) continue;   // bare sea bed: nobody sees it
+                    if (InBore(x + Cell * 0.5f, z + Cell * 0.5f)) continue;                                       // the tunnel blocks fill these
+                    Vector3 a = new Vector3(x, h00, z), bb = new Vector3(x + Cell, h10, z), c = new Vector3(x + Cell, h11, z + Cell), d = new Vector3(x, h01, z + Cell);
+                    Vector3 nrm = Vector3.Cross(c - a, bb - d).normalized;
+                    if (nrm.y < 0f) nrm = -nrm;
+                    float yc = (h00 + h10 + h11 + h01) * 0.25f;
+                    int sub;
+                    if (yc < 0.9f && nrm.y > 0.55f) sub = 3;
+                    else if (nrm.y < 0.74f || yc < 0.9f) sub = 0;
+                    else sub = yc > 12f && Fbm(x * 0.05f + 7f, z * 0.05f) > 0.1f ? 2 : 1;
+                    b.Poly4(sub, a, bb, c, d, nrm);
+                }
+            Emit(part.transform, "Landscape", b, "HL Coastline", new[]
             {
-                float side = i % 2 == 0 ? -1f : 1f;
-                var c = new Vector3(side * (40f + (float)rnd.NextDouble() * 60f), -0.6f, -30f - (float)rnd.NextDouble() * 110f);
-                if (Mathf.Abs(c.x - BridgeCentre.x) < 12f) continue;   // keep the bridge's water clear
-                float s = 1.2f + (float)rnd.NextDouble() * 3.5f;
-                Rock(b, 0, -1, c, new Vector3(s, s * (0.5f + (float)rnd.NextDouble() * 0.9f), s * 0.8f), 300 + i, 7);
-            }
-            var rockMats = new[] { Plain("Rock", RockGrey, 0.12f), Plain("Grass", Grass, 0.08f), Plain("Heather", Heather, 0.08f) };
-            Emit(part.transform, "Headlands", b, "HL Coastline", rockMats, true);
+                Plain("Rock", RockGrey, 0.12f), Plain("Grass", Grass, 0.08f), Plain("Heather", Heather, 0.08f), Plain("Shingle", new Color(0.4f, 0.38f, 0.35f), 0.2f),
+            }, true);
             // The road's tunnel portals, one in each headland, on the road's centre line.
             var pb = new B.Builder(2);
-            float roadY = LandY - 0.12f + 0.45f;
-            R.Portal(pb, 0, 1, RoadX0, -1f, roadY, 9f, 9f, 5.2f);
-            R.Portal(pb, 0, 1, RoadX1, 1f, roadY, 9f, 9f, 5.2f);
+            R.Portal(pb, 0, 1, RoadX0, -1f, RoadY, 9f, RoadPortalTop - RoadY);
+            R.Portal(pb, 0, 1, RoadX1, 1f, RoadY, 9f, RoadPortalTop - RoadY);
             var portals = Emit(part.transform, "Road Tunnels", pb, "HL Road Tunnels", new[]
             {
                 Aged("Portal Stone", new Color(0.37f, 0.35f, 0.33f), 0.5f), Plain("Tunnel Dark", new Color(0.02f, 0.015f, 0.015f), 0f),
             }, true);
             portals.transform.localPosition = new Vector3(0, 0, (PromenadeZ1 + RoadZ1) * 0.5f);
-            Done(part, "Coastline: the two headlands with grass and heather on top, reefs and skerries, and a road tunnel portal in each headland.");
+            Done(part, "Coastline: one landscape with cliffs, shingle, grass and heather. The right headland takes the road and the railway " +
+                       "into tunnels, the left one the road, the far shore the other end of the railway, and the two islands and the skerries " +
+                       "stand in the water. Walkable.");
         }
 
         // ------------------------------------------------------------ lighthouse
 
-        [MenuItem(Menu + "Lighthouse Island", false, 25)]
+        [MenuItem(Menu + "Lighthouse", false, 25)]
         public static void Lighthouse()
         {
-            var part = Part("Lighthouse Island");
+            var part = Part("Lighthouse", "Lighthouse Island");
             part.transform.position = LighthouseIsland;
             const float baseY = 3f, towerH = 15f;
-            // Submeshes: 0 rock, 1 grass, 2 white, 3 red, 4 lantern glow, 5 dark metal, 6 cottage roof.
+            // Submeshes: 0 unused, 1 unused, 2 white, 3 red, 4 lantern glow, 5 dark metal, 6 cottage roof. It stands on the
+            // Coastline's island, whose top is flat at y 3.
             var b = new B.Builder(7);
-            Rock(b, 0, 1, new Vector3(0, -1.5f, 0), new Vector3(15f, baseY + 1.5f, 12f), 401, 16, 0.4f);
-            Rock(b, 0, -1, new Vector3(-9f, -1.2f, 6f), new Vector3(6f, 3.4f, 5f), 402, 10);
             // A banded Scottish lighthouse, tapering as it rises.
             const int bands = 6;
             for (int i = 0; i < bands; i++)
             {
-                float y0 = baseY + towerH * i / bands, y1 = baseY + towerH * (i + 1) / bands;
+                float y0 = i == 0 ? baseY - 1.5f : baseY + towerH * i / bands, y1 = baseY + towerH * (i + 1) / bands;   // the base goes into the rock
                 float r0 = Mathf.Lerp(2.1f, 1.4f, (float)i / bands), r1 = Mathf.Lerp(2.1f, 1.4f, (float)(i + 1) / bands);
                 Frustum(b, i % 2 == 0 ? 2 : 3, new Vector3(0, y0, 0), r0, r1, y1 - y0, 16);
             }
@@ -465,13 +623,13 @@ namespace RBI.Harborlight
             b.Box(2, new Vector3(0, baseY + 1.2f, 2.15f), new Vector3(1f, 2.2f, 0.2f));               // door surround
             b.Quad(5, new Vector3(0, baseY + 1.05f, 2.26f), new Vector3(0.38f, 0, 0), new Vector3(0, 0.95f, 0), Vector3.forward);
             // The keeper's cottage beside it.
-            Vector3 cot = new Vector3(6.5f, baseY - 0.4f, 1.5f);
-            b.Box(2, cot + new Vector3(0, 1.4f, 0), new Vector3(6f, 2.8f, 4f), false);
-            Gable(b, 6, cot + new Vector3(0, 2.8f, 0), 6f, 4f, 1.6f);
+            Vector3 cot = new Vector3(6.5f, baseY - 0.6f, 1.5f);
+            b.Box(2, cot + new Vector3(0, 1.5f, 0), new Vector3(6f, 3f, 4f), false);
+            Gable(b, 6, cot + new Vector3(0, 3f, 0), 6f, 4f, 1.6f);
             b.Box(6, cot + new Vector3(2f, 4.2f, 0.6f), new Vector3(0.6f, 1.2f, 0.6f));               // chimney
             foreach (float wx in new[] { -1.7f, 0.2f, 1.9f })
-                b.Quad(4, cot + new Vector3(wx, 1.6f, 2.01f), new Vector3(0.4f, 0, 0), new Vector3(0, 0.45f, 0), Vector3.forward);
-            Emit(part.transform, "Island and Lighthouse", b, "HL Lighthouse", new[]
+                b.Quad(4, cot + new Vector3(wx, 1.9f, 2.01f), new Vector3(0.4f, 0, 0), new Vector3(0, 0.45f, 0), Vector3.forward);
+            Emit(part.transform, "Lighthouse and Cottage", b, "HL Lighthouse", new[]
             {
                 Plain("Rock", RockGrey, 0.12f), Plain("Grass", Grass, 0.08f), Aged("Lighthouse White", new Color(0.86f, 0.85f, 0.82f), 0.35f),
                 Aged("Lighthouse Red", new Color(0.62f, 0.12f, 0.1f), 0.35f), Glow("Lantern", new Color(1f, 0.86f, 0.55f), 3f),
@@ -490,7 +648,7 @@ namespace RBI.Harborlight
             var turn = part.AddUdonSharpComponent<RBILighthouse>();
             turn.beams = beamRoot.transform;
             EditorUtility.SetDirty(turn);
-            Done(part, "Lighthouse Island: a rocky island north-west of the pier with a banded lighthouse, a lit lamp room, two beams turning every " +
+            Done(part, "Lighthouse: on its island north-west of the pier (build the Coastline for the island), a banded lighthouse, a lit lamp room, two beams turning every " +
                        "12 s on the server clock (everyone sees the same), and the keeper's cottage.");
         }
 
@@ -534,15 +692,13 @@ namespace RBI.Harborlight
 
         // ------------------------------------------------------------ DJ island and causeway
 
-        [MenuItem(Menu + "DJ Island and Causeway", false, 26)]
+        [MenuItem(Menu + "DJ Island Causeway", false, 26)]
         public static void DJIslandAndCauseway()
         {
-            var part = Part("DJ Island and Causeway");
-            // Submeshes: 0 rock, 1 grass, 2 shingle, 3 timber deck, 4 stone, 5 railing.
+            var part = Part("DJ Island Causeway", "DJ Island and Causeway");
+            // Submeshes: 0-2 unused, 3 timber deck, 4 stone, 5 railing. The island itself is part of the Coastline.
             var b = new B.Builder(6);
             Vector3 c = DJIsland;
-            Rock(b, 0, 1, c + new Vector3(0, -1.5f, -2f), new Vector3(14f, 4f, 11f), 501, 16, 0.45f);
-            Rock(b, 2, -1, c + new Vector3(0, -0.9f, 0), new Vector3(16f, 1.1f, 13f), 502, 14);
             // Stone landing stage on the lobby side.
             float zLand = c.z + 11f;
             b.Box(4, new Vector3(c.x, DeckTop - 0.4f, zLand + 1.5f), new Vector3(6f, 0.9f, 4f), true);
@@ -564,8 +720,8 @@ namespace RBI.Harborlight
                 Plain("Rock", RockGrey, 0.12f), Plain("Grass", Grass, 0.08f), Plain("Shingle", new Color(0.4f, 0.38f, 0.35f), 0.2f),
                 Aged("Causeway Timber", Timber, 0.6f), Aged("Quay Stone", Stone, 0.6f), Plain("Causeway Rail", Timber * 0.8f, 0.2f),
             }, true);
-            Done(part, "DJ Island and Causeway: the island where the rooftop DJ suite stands, with a shingle shore, a stone landing stage and a " +
-                       "railed timber causeway on stone piers from the lobby deck. Walkable. The DJ suite itself comes in a later version.");
+            Done(part, "DJ Island Causeway: a stone landing stage and a railed timber causeway on stone piers from the lobby deck to the DJ " +
+                       "island (build the Coastline for the island). Walkable. The DJ suite itself comes in a later version.");
         }
 
         // ------------------------------------------------------------ railway
@@ -580,7 +736,7 @@ namespace RBI.Harborlight
             bridge.name = "Railway Bridge";
             bridge.transform.SetParent(root, true);
             Done(bridge, "Railway Bridge: UnX City's cantilever bridge, running north to south at x " + BridgeCentre.x +
-                         " and into its tunnel in the right headland, like Harborlight's.");
+                         ", from the far shore into its tunnel in the right headland's promontory, like Harborlight's.");
         }
     }
 }
