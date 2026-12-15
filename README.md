@@ -1,2 +1,44 @@
-# RBI-UnX-WorldTools
-RBI UnX-WorldTools -> is a tool for unity/vrchat
+<p align="center"><img src="site/static/img/icon-256.png" width="96" alt=""></p>
+
+<h1 align="center">RBI UnX WorldTools</h1>
+
+<p align="center">Retro rooms and rainy cities for VRChat worlds, made for the Rainy Tower flat.<br>
+<a href="https://unx.etworks.xyz/">unx.etworks.xyz</a> · <a href="https://github.com/Edx-X11/RBI-UnX-WorldTools/wiki">Guide</a> · <a href="vcc://vpm/addRepo?url=https%3A%2F%2Funx.etworks.xyz%2Fvpm.json">Add to VCC</a></p>
+
+<p align="center">
+<a href="https://github.com/Edx-X11/RBI-UnX-WorldTools/actions/workflows/ci.yml"><img src="https://github.com/Edx-X11/RBI-UnX-WorldTools/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+<a href="https://github.com/Edx-X11/RBI-UnX-WorldTools/releases"><img src="https://img.shields.io/github/v/release/Edx-X11/RBI-UnX-WorldTools?label=release&color=e7a3ad" alt="Latest release"></a>
+<a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-3fa6a0" alt="MIT licence"></a>
+</p>
+
+## What's in it
+
+| Package | What it is |
+| --- | --- |
+| **RBI UnX Room** | The retro bedroom:<br>• CRT TVs and monitors that show your VideoRBI video (curved glass, grille, scanlines, snow, the power-off dot)<br>• the video lighting the room, and a projector beam<br>• a lava lamp with real flowing wax<br>• a fish tank<br>• LED and LCD segment clocks that agree with the sky<br>• a boombox everyone hears in step<br>• venetian blinds<br>• see-through Y2K plastic<br>• rainy window glass (Quest, plus refraction on PC)<br>• holo panel UI<br>• the night-room lighting set-up in one click |
+
+Everything is a button in the **RBI Hub** (EDX Assets > RBI Hub in Unity). It builds on E_DX Udon Core and [RBI Atmos](https://github.com/Edx-X11/RBI-Seedgen/wiki/Atmos), and works with [VideoRBI](https://github.com/Edx-X11/VideoRBI) and [EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script).
+
+## Install
+
+1. In the VRChat Creator Companion, add `https://unx.etworks.xyz/vpm.json` (Settings > Packages > Add Repository), or press **Add to VCC** above. The listing carries everything UnX needs.
+2. Add **RBI UnX Room** to your world project.
+3. In Unity, open **EDX Assets > RBI Hub**.
+
+You can also get a `.unitypackage` from the [releases](https://github.com/Edx-X11/RBI-UnX-WorldTools/releases). Needs the VRChat Worlds SDK 3.10.4 or newer.
+
+## How it's built
+
+```
+vrchat/unity/Assets/EDX Assets/<package>/   world files: Runtime (UdonSharp), Shaders, Editor
+vrchat/vpm/<package>/                        the VCC package: package.json, changelog, installer
+vrchat/tests/                                the props' rules compiled with .NET and tested
+site/                                        unx.etworks.xyz
+wiki/                                        the GitHub wiki, published on push
+```
+
+Every push runs the Udon check (C# that UdonSharp can't compile), builds the packages and tests the rules. When a package's version changes on `main`, its release is published, the VCC listing and site are redeployed, and the wiki is updated, with nothing to do by hand.
+
+## Licence
+
+MIT. Made by [Maddie/Matta (E_DX)](https://maddie.etworks.xyz/) for RB Industries, themed with [E_DX Rose](https://rose.etworks.xyz/). Not affiliated with VRChat.

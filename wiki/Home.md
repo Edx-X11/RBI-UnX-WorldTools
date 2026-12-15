@@ -1,0 +1,18 @@
+# RBI UnX WorldTools
+
+Unity packages for VRChat worlds by Maddie/Matta (E_DX), made for the **Rainy Tower flat**: a Y2K bedroom high in a tower block on a rainy night. Everything is ready to drop into any world.
+
+- **[UnX Room](UnX-Room):** CRT screens for the video player, screen glow and a projector beam, a lava lamp, a fish tank, segment clocks, a boombox, rainy window glass, Y2K plastic, blinds, holo panels and the night-room lighting set-up.
+
+## Install
+
+Add `https://unx.etworks.xyz/vpm.json` in the VRChat Creator Companion (Settings > Packages > Add Repository). The listing also carries the RBI packages UnX builds on (E_DX Udon Core and RBI Atmos). Then in Unity open **EDX Assets > RBI Hub**: every tool is a button there.
+
+## Works with
+
+- [VideoRBI](https://github.com/Edx-X11/VideoRBI): CRTs show its picture, and the screen glow reads it.
+- [RBI Atmos](https://github.com/Edx-X11/RBI-Seedgen/wiki/Atmos): window rain follows the weather, and clocks follow its day and night.
+- [EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script): wrap its display in a Y2K clock shell.
+- [RBI Punked](https://github.com/Edx-X11/RBI-Seedgen/wiki/Punked) and [RBI Weathered](https://github.com/Edx-X11/RBI-Seedgen/wiki/Weathered): for the city outside the window.
+
+Every push builds the packages, runs the Udon check and tests the rules behind the props.

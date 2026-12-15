@@ -1,0 +1,52 @@
+name: Pages
+
+# Deploys unx.etworks.xyz: the site from site/, the VRChat Creator Companion listing (vpm.json, which also carries
+# E_DX Udon Core and the other RBI packages UnX needs), the VCC zips and .unitypackage downloads.
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'vrchat/**', '.github/workflows/pages.yml']
+  schedule:
+    - cron: '43 * * * *'   # hourly, so new versions of the packages UnX carries show up too
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: main
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Build the site and the packages
+        run: |
+          mkdir -p _site && cp -r site/. _site/ && touch _site/.nojekyll
+          python3 vrchat/build.py all
+          cp dist/vpm.json _site/vpm.json
+          cp -r dist/vpm _site/vpm
+          mkdir -p _site/vrchat && cp dist/*.unitypackage _site/vrchat/
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

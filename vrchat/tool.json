@@ -1,0 +1,15 @@
+{
+  "pages": "https://unx.etworks.xyz",
+  "listingName": "E_DX: RBI UnX WorldTools",
+  "listingId": "xyz.etworks.unx.vpm",
+  "alsoList": [
+    "https://seeds.etworks.xyz/vpm.json"
+  ],
+  "packages": [
+    {
+      "name": "com.edx-x11.unxroom",
+      "folder": "UnX Room",
+      "unitypackage": "RBI-UnX-Room.unitypackage"
+    }
+  ]
+}
