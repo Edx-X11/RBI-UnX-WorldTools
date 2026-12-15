@@ -403,10 +403,10 @@ namespace RBI.UnXCity
         {
             var root = B.Root("RBI Railway Bridge", B.Here());
             var m = Materials();
-            const float DeckY = 14f, TowerHalf = 5f, ArmLen = 10f, TowerTop = 38f, TowerBase = 1.5f;
+            const float DeckY = 14f, TowerHalf = 5f, ArmLen = 24f, TowerTop = 36f, TowerBase = 1.5f;
             float railY = DeckY + 0.45f;
             float[] towers = { -42f, 42f };
-            float armEnd = 42f + TowerHalf + ArmLen;         // 57: the outer arm tips
+            float armEnd = 42f + TowerHalf + ArmLen;         // 71: the outer arm tips
             const float approach = 40f;                      // granite-pier girder approach either side
             float end = armEnd + approach;
             var red = B.Plain("RBI City Bridge Red", B.Hex("#a3302a"), 0.4f, 0.3f);
@@ -439,7 +439,7 @@ namespace RBI.UnXCity
                  new[] { red, granite, m.ballast, m.sleeper, m.rail, navRed, portalStone, m.tunnel }, true);
 
             var track = TrackPoints(root.transform, -end, end, railY, 6);
-            var run = AddTrain(root, track, 3, false, m, 34f, 160f);
+            var run = AddTrain(root, track, 3, false, m, 38f, 160f);
             SparkAndRumble(root, run, track, railY, false);
             B.Done(root, "Railway bridge: two red steel cantilever towers with curved arms, a truss span between them, granite approach " +
                          "piers and tunnel portals at both ends, after Harborlight Loft's bridge. A three-car train crosses every 160 s on the " +
@@ -480,18 +480,20 @@ namespace RBI.UnXCity
                     float sz = k == 0 ? -1f : 1f;
                     Vector3 b0 = P(sx, sz, baseY), t0 = P(sx, sz, top);
                     Vector3 tip = new Vector3(xc + sx * (half + armLen), deckY - 1.2f, sz * 3.3f), tipTop = new Vector3(tip.x, deckY + 0.5f, tip.z);
-                    Vector3 ctrl = new Vector3(xc + sx * (half + armLen * 0.72f), baseY + 1.5f, sz * 7f);
+                    // Long arms that narrow towards the tip, with a gentle sweep up to it, as on the Forth Bridge.
+                    Vector3 ctrl = new Vector3(xc + sx * (half + armLen * 0.55f), baseY + 2.5f, sz * 6.2f);
                     System.Func<float, Vector3> Bz = t => (1f - t) * (1f - t) * b0 + 2f * (1f - t) * t * ctrl + t * t * tip;
                     for (int j = 0; j < 6; j++) b.Beam(0, Bz(j / 6f), Bz((j + 1) / 6f), 0.55f);
                     b.Beam(0, t0, tipTop, 0.45f);
                     b.Beam(0, P(sx, sz, deckY - 1.3f), tip, 0.35f);
-                    for (int j = 1; j <= 3; j++)
+                    const int panels = 4;
+                    for (int j = 1; j <= panels; j++)
                     {
-                        Vector3 bj = Bz(j / 3f), tj = Vector3.Lerp(t0, tipTop, j / 3f);
-                        if (j < 3) b.Beam(0, bj, tj, 0.3f);
-                        b.Beam(0, Bz((j - 1) / 3f), tj, 0.28f);
+                        Vector3 bj = Bz(j / (float)panels), tj = Vector3.Lerp(t0, tipTop, j / (float)panels);
+                        if (j < panels) b.Beam(0, bj, tj, 0.3f);
+                        b.Beam(0, Bz((j - 1) / (float)panels), tj, 0.28f);
                     }
-                    low[k] = Bz(1f / 3f); high[k] = Vector3.Lerp(t0, tipTop, 1f / 3f);
+                    low[k] = Bz(1f / panels); high[k] = Vector3.Lerp(t0, tipTop, 1f / panels);
                 }
                 b.Beam(0, low[0], low[1], 0.28f); b.Beam(0, high[0], high[1], 0.28f);   // bracing across, below the deck and above the train
             }
