@@ -1,6 +1,10 @@
 # Changelog: RBI UnX City
 
 
+## 1.1.2 (2026-12-15)
+
+- Fixed: the builder wound every flat face, box, beam, cylinder and fan the wrong way round, so Unity drew their insides. Boxes looked hollow, and a slab's top was invisible from above. All faces now point outwards. Rebuild anything made with UnX City's tools to pick this up.
+
 ## 1.1.1 (2026-12-15)
 
 - The railway bridge's cantilever arms now reach 24 m from each tower and narrow towards their tips, with four panels of bracing. The bridge is 222 m end to end.

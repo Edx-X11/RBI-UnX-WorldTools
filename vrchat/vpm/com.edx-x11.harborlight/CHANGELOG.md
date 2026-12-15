@@ -1,6 +1,10 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.10 (2026-12-15)
+
+- Fixed: the pier deck, coping, piles, the quay steps and the bridge were inside out (the shared UnX City builder wound their faces backwards), so the sea showed through the deck. Needs UnX City 1.1.2. Rebuild Harbour Pier, Quay Steps and Railway Bridge, or Build Harborlight Loft.
+
 ## 1.0.9 (2026-12-15)
 
 - Dusk Light and Fog switches off any other directional light in the scene (Unity's default one, say), so only the low dusk sun lights the harbour: the default light put a bright midday glint on the sea. It can be undone, and the Console says which light it switched off.
