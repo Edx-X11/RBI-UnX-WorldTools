@@ -1,0 +1,35 @@
+name: CI
+
+# Every push and pull request: the Udon check (C# that UdonSharp can't compile), the packages built, their plain
+# C# rules compiled and tested with .NET, and the site checked.
+on:
+  push:
+    branches: ['**']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  vrchat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - name: Every Unity file has a .meta
+        run: |
+          python3 vrchat/make_metas.py
+          git status --porcelain
+          test -z "$(git status --porcelain)"
+      - name: Udon check
+        run: python3 vrchat/udon_lint.py
+      - name: Build the VCC packages and .unitypackages
+        run: python3 vrchat/build.py all
+      - name: Test the C# rules
+        run: dotnet run --project vrchat/tests -c Release
+      - name: Site links
+        run: |
+          for f in $(grep -oE '(href|src)="[^"#:]+"' site/index.html | sed -E 's/.*="([^"]+)"/\1/' | grep -v '^vrchat/' | grep -v '^vpm' ); do test -e "site/$f" || { echo "missing site/$f"; exit 1; }; done

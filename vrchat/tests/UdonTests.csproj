@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Compiles the UnX packages' plain C# rules (the same files Unity and UdonSharp compile) as an ordinary .NET
+       program and checks them. Run from the repository root: dotnet run, project vrchat/tests. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs" />
+    <Compile Include="UnityStub.cs" />
+    <Compile Include="../unity/Assets/EDX Assets/UnX Room/Runtime/RoomRules.cs" />
+  </ItemGroup>
+</Project>
