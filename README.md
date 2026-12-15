@@ -16,13 +16,14 @@
 | Package | What it is |
 | --- | --- |
 | **RBI UnX Room** | The retro bedroom:<br>• CRT TVs and monitors that show your VideoRBI video (curved glass, grille, scanlines, snow, the power-off dot)<br>• the video lighting the room, and a projector beam<br>• a lava lamp with real flowing wax<br>• a fish tank<br>• LED and LCD segment clocks that agree with the sky<br>• a boombox everyone hears in step<br>• venetian blinds<br>• see-through Y2K plastic<br>• rainy window glass (Quest, plus refraction on PC)<br>• holo panel UI<br>• the night-room lighting set-up in one click |
+| **RBI UnX City** | The rainy city outside the window:<br>• a tower stacker for deck-access towers, tenements and low-rise shops<br>• cables that sag like real ones, with twinkling fairy lights<br>• a cut-out skyline in four hazy layers<br>• a neon river with streaky reflections and no probes (Quest-friendly)<br>• a viaduct train on the server clock, with a wire spark and rumble<br>• the roof beacon and lit water tank<br>• flickering neon signs<br>• an A/B/C view switcher everyone sees the same |
 
 Everything is a button in the **RBI Hub** (EDX Assets > RBI Hub in Unity). It builds on E_DX Udon Core and [RBI Atmos](https://github.com/Edx-X11/RBI-Seedgen/wiki/Atmos), and works with [VideoRBI](https://github.com/Edx-X11/VideoRBI) and [EDX Live Weather](https://github.com/Edx-X11/E_DX-s-weather-script).
 
 ## Install
 
 1. In the VRChat Creator Companion, add `https://unx.etworks.xyz/vpm.json` (Settings > Packages > Add Repository), or press **Add to VCC** above. The listing carries everything UnX needs.
-2. Add **RBI UnX Room** to your world project.
+2. Add **RBI UnX Room** and/or **RBI UnX City** to your world project.
 3. In Unity, open **EDX Assets > RBI Hub**.
 
 You can also get a `.unitypackage` from the [releases](https://github.com/Edx-X11/RBI-UnX-WorldTools/releases). Needs the VRChat Worlds SDK 3.10.4 or newer.
@@ -37,7 +38,7 @@ site/                                        unx.etworks.xyz
 wiki/                                        the GitHub wiki, published on push
 ```
 
-Every push runs the Udon check (C# that UdonSharp can't compile), builds the packages and tests the rules. When a package's version changes on `main`, its release is published, the VCC listing and site are redeployed, and the wiki is updated, with nothing to do by hand.
+Every push runs the Udon check (C# that UdonSharp can't compile), compiles every package against Unity 2022.3 and the VRChat SDK, builds the packages and tests the rules. When a package's version changes on `main`, its release is published, the VCC listing and site are redeployed, and the wiki is updated, with nothing to do by hand.
 
 ## Licence
 
