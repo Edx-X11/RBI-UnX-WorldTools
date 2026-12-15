@@ -16,13 +16,13 @@ namespace RBI.Harborlight
         public static readonly Vector3 RooftopAt = new Vector3(0f, 14f, -48f);
         const float RTHalfW = 10f, RTHalfD = 8f, RTPavFloor = 0.30f, RTPavFront = -1.3f, RTLandFront = -0.65f, RTBackWall = -7.8f, RTRoof = 3.6f;
 
-        sealed class RoofMats { public Material deck, pavFloor, cedar, charcoal, roof, cove, glass, cladding, facade, winWarm, winAmber, steel, accent; }
+        sealed class RTMats { public Material deck, pavFloor, cedar, charcoal, roof, cove, glass, cladding, facade, winWarm, winAmber, steel, accent; }
 
-        static RoofMats RooftopMaterials()
+        static RTMats RooftopMaterials()
         {
             LoftMats lm = LoftMaterials();
             Texture2D walnut = WalnutSiding("Tex_Harbour_WalnutSiding");
-            var m = new RoofMats
+            var m = new RTMats
             {
                 deck = TexMat("Mat_Rooftop_Decking", walnut, 1f / 1.2f, 1f / 1.2f, 0.25f),
                 pavFloor = TexMat("Mat_Rooftop_PavilionFloor", walnut, 1f, 1f, 0.32f),
@@ -60,7 +60,7 @@ namespace RBI.Harborlight
         {
             var part = Part("DJ Tower and Rooftop").transform;
             part.position = RooftopAt;
-            RoofMats m = RooftopMaterials();
+            RTMats m = RooftopMaterials();
             RTTower(part, m);
             RTPavilion(part, m);
             RTBalustrade(part, m);
@@ -71,7 +71,7 @@ namespace RBI.Harborlight
         }
 
         /// The tower the rooftop sits on (18.8 x 16 x 14.8 m, as in the original), with lit windows on all four faces.
-        static void RTTower(Transform root, RoofMats m)
+        static void RTTower(Transform root, RTMats m)
         {
             var t = new Multi();
             float h = RooftopAt.y + 2f, hx = RTHalfW - 0.6f, hz = RTHalfD - 0.6f;
@@ -103,7 +103,7 @@ namespace RBI.Harborlight
         }
 
         /// The covered pavilion: floors, the battened back wall, steel frame, roof slab, slat ceiling, coves, windbreaks, accents.
-        static void RTPavilion(Transform root, RoofMats m)
+        static void RTPavilion(Transform root, RTMats m)
         {
             float wallH = RTRoof - RTPavFloor, colZ = RTPavFront - 0.15f;
             var floor = new Multi();
@@ -172,7 +172,7 @@ namespace RBI.Harborlight
         }
 
         /// Frameless glass balustrades round the open terrace (the two sides and the front), on a steel shoe with a handrail and a warm underglow.
-        static void RTBalustrade(Transform root, RoofMats m)
+        static void RTBalustrade(Transform root, RTMats m)
         {
             var g = new Multi(); var glow = new Multi();
             const float H = 1.1f, T = 0.02f;
