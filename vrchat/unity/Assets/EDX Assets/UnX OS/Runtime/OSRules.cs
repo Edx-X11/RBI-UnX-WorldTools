@@ -70,8 +70,9 @@ namespace RBI.UnXOS
         public static string ClockText(float hour, bool twelve)
         {
             hour = ((hour % 24f) + 24f) % 24f;
-            int h = Mathf.FloorToInt(hour), m = Mathf.FloorToInt((hour - h) * 60f);
-            if (m > 59) m = 59;
+            // Whole minutes, with a hair of slack so 21.1 h reads 21:06 and not 21:05 from float rounding.
+            int total = Mathf.FloorToInt(hour * 60f + 0.001f) % 1440;
+            int h = total / 60, m = total % 60;
             string mm = (m < 10 ? "0" : "") + m;
             if (!twelve) return (h < 10 ? "0" : "") + h + ":" + mm;
             string ampm = h >= 12 ? " PM" : " AM";
@@ -138,7 +139,11 @@ namespace RBI.UnXOS
                 if (c == '\n' || c == '\r' || c == '\t' || c == ' ') { if (o.Length > 0) space = true; continue; }
                 if (c < ' ' || c == '\u007f') continue;
                 if (c == '<' || c == '>') continue;   // no rich-text tags in someone else's note
-                if (space) { o += " "; space = false; if (o.Length >= MaxNoteLength) break; }
+                if (space)
+                {
+                    if (o.Length >= MaxNoteLength - 1) break;   // no room for a word after the space: never end on one
+                    o += " "; space = false;
+                }
                 o += c;
             }
             return o;
