@@ -172,7 +172,8 @@ namespace RBI.UnXCity
             // Whole milliseconds, so the answer stays exact however long the server has been up (a float of seconds
             // would lose half a second after a few weeks).
             uint p = (uint)Mathf.RoundToInt(period * 1000f);
-            uint into = ((uint)serverMs + (uint)Mathf.RoundToInt(offset * 1000f)) % p;
+            uint t = (uint)serverMs + (uint)Mathf.RoundToInt(offset * 1000f);
+            uint into = t - (t / p) * p;   // Udon has no % for uint: a - (a / b) * b is the same
             return (into / 1000f) / run;
         }
 

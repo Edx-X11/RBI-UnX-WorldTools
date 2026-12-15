@@ -1,8 +1,8 @@
 {
   "name": "com.edx-x11.unxcity",
   "displayName": "RBI UnX City",
-  "version": "1.0.0",
-  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxcity-1.0.0.zip",
+  "version": "1.0.1",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxcity-1.0.1.zip",
   "unity": "2022.3",
   "description": "The rainy city outside the window, for VRChat, made for the Rainy Tower flat by E_DX. A tower stacker for deck-access towers, tenements and low-rise shops; sagging cables and twinkling fairy lights; a cut-out skyline in four hazy layers; a neon river with streaky reflections and no probes (Quest-friendly); a viaduct train on the server clock with a wire spark and rumble; the roof beacon and tank lights; flickering neon signs; and an A/B/C layout switcher. Uses RBI Atmos rain and fog and RBI Weathered walls when they're installed. Find it in the RBI Hub (EDX Assets > RBI Hub).",
   "author": { "name": "Maddie/Matta (E_DX)", "url": "https://maddie.etworks.xyz/" },
