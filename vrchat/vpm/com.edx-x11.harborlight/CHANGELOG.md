@@ -1,6 +1,11 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.9 (2026-12-15)
+
+- Dusk Light and Fog switches off any other directional light in the scene (Unity's default one, say), so only the low dusk sun lights the harbour: the default light put a bright midday glint on the sea. It can be undone, and the Console says which light it switched off.
+- The sea is a little less glossy, so the sun's reflection is softer.
+
 ## 1.0.8 (2026-12-15)
 
 - The pier deck no longer looks like water: it was plain dark slate, almost the sea's colour, so the walkways read as flooded (Unity's scene grid at y 0, just above the deck, made it worse). It is now pale slate flags with light stone coping, and its 40 cm sides are a dark wet-stone face down to the sea, so the deck stands clear of the water.
