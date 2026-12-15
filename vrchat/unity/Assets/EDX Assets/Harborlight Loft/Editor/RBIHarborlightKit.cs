@@ -199,7 +199,7 @@ namespace RBI.Harborlight
     /// <summary>Shared helpers, noise, materials and generators.</summary>
     public static class HL
     {
-        public const float WaterY = -0.14f;
+        public const float WaterY = -0.45f;   // 40 cm below the pier deck (the original world had it at -0.14, which read as level with the deck)
         public const string Folder = "Assets/EDX Assets/Harborlight Loft", Gen = Folder + "/Generated", TexDir = Gen + "/Textures";
 
         // ------------------------------------------------------------ assets

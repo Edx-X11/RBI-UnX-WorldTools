@@ -1,6 +1,14 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.7 (2026-12-15)
+
+- Fixed: Relay Station and Power Line stopped with an error at the hut's sign, and Build Harborlight Loft stopped with it, so the woods, the parked cars, the railway bridge and Harborlight Central were never built.
+- The sea is lower (y -0.45, was -0.14), so the pier deck, the jetties and the bottom steps stand clear of it; the foam, the shore, the quay wall's weed band and the pier house's boat follow it.
+- Harbour Water adds the far water: a ring of sea from the harbour's edge out to 1.5 km, so the world's edge never shows (the original world's FarWater_Ring).
+- New: Far Headland and Train Tunnel. As in the original world, the railway bridge lands on a big rocky headland (about 190 m wide, near 40 m high, with a ledged sea cliff) and the train runs into a granite tunnel portal with a real arched opening.
+- Build Harborlight Loft now builds every part on its own: if one fails, the rest are still built, and the failed parts are listed at the end. It also shows its progress.
+
 ## 1.0.6 (2026-12-15)
 
 - Founders' Green gets the original world's last park polish: the HARBORLIGHT ESPRESSO café at the back of the park (brick, a slate roof and chimney, a glowing shopfront and door under a striped awning, the sign with a glowing cup, a terrace with tables, chairs, a chalkboard and planters, a door lamp and a terrace light), a café path, dark edging along every path and round the paved plaza, a stone rim round the pond, fourteen more trees, four more benches, three more lamps, warm flower beds, a greener lawn and a taller hedge.

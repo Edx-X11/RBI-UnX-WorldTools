@@ -13,6 +13,7 @@
 //   Parked Cars                     six low-poly cars along both kerbs of the waterfront road
 //   Harborlight Central (Station)   the elevated station at the viaduct's town end: platforms, trainshed, building, sign, clock
 //   Distant Mountains               two layered ranges round the land sides, behind the hills
+//   Far Headland and Train Tunnel   the big headland at the bridge's far end and the portal the train runs into
 //   DJ Tower and Rooftop            the tower on the DJ island and its covered pavilion and glass-railed terrace
 //   Spawn Pier House                the arrival foyer as a brick and timber harbour house on piles, with a boardwalk to the lobby
 //   Quay and Promenade              granite quay wall with copestones, rings, bollards and ladders; flagstone pavements, kerbs,
@@ -207,13 +208,33 @@ namespace RBI.Harborlight
         {
             if (!EditorUtility.DisplayDialog("Build Harborlight Loft",
                 "Builds the harbour round the origin of the open scene, in Harborlight Loft's own layout: the sea, the pier, the loft pavilions and their roofs, the spawn pier house, the quay and " +
-                "promenade, the steps, the coastline, both islands, the DJ tower and its rooftop, the hills and road tunnels, the distant mountains, the town with the RBIndustries tower, its park, the relay station and its power line, the woods, parked cars, the railway bridge with its train and Harborlight Central station, and the dusk light and fog. This " +
+                "promenade, the steps, the coastline, both islands, the DJ tower and its rooftop, the hills and road tunnels, the distant mountains, the town with the RBIndustries tower, its park, the relay station and its power line, the woods, parked cars, the railway bridge with its train, the far headland it runs into and Harborlight Central station, and the dusk light and fog. This " +
                 "takes a minute. Parts you built before are rebuilt.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
-            Dusk(); Water(); Pier(); Loft(); Roofs(); PierHouse(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Rooftop(); Hills(); Mountains(); Town(); HQ(); Park(); Relay(); Woods(); Cars(); Railway(); Station();
+            // Each part is built on its own: if one fails, the rest are still built, and the failures are listed at the end.
+            var steps = new (string name, Action build)[]
+            {
+                ("Dusk Light and Fog", Dusk), ("Harbour Water", Water), ("Harbour Pier", Pier), ("Loft Pavilions", Loft), ("Pavilion Roofs", Roofs),
+                ("Spawn Pier House", PierHouse), ("Quay and Promenade", Promenade), ("Quay Steps", Steps), ("Coastline", Coastline),
+                ("Lighthouse Island", Lighthouse), ("DJ Island and Causeway", DJIslandAndCauseway), ("DJ Tower and Rooftop", Rooftop),
+                ("Hills and Road Tunnels", Hills), ("Distant Mountains", Mountains), ("Town Blocks", Town), ("RBIndustries HQ Tower", HQ),
+                ("Founders' Green", Park), ("Relay Station and Power Line", Relay), ("Woods", Woods), ("Parked Cars", Cars),
+                ("Railway Bridge and Train", Railway), ("Far Headland and Train Tunnel", FarHeadland), ("Harborlight Central", Station),
+            };
+            var failed = new List<string>();
+            for (int i = 0; i < steps.Length; i++)
+            {
+                EditorUtility.DisplayProgressBar("Build Harborlight Loft", steps[i].name, i / (float)steps.Length);
+                try { steps[i].build(); }
+                catch (Exception e) { failed.Add(steps[i].name); Debug.LogError("[RBI Harborlight Loft] " + steps[i].name + " failed; the other parts are still built.\n" + e); }
+            }
+            EditorUtility.ClearProgressBar();
             Undo.CollapseUndoOperations(group);
-            Done(Root().gameObject, "Built the harbour. Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
+            if (failed.Count > 0)
+                EditorUtility.DisplayDialog("Build Harborlight Loft", "These parts failed (the rest were built): " + string.Join(", ", failed) +
+                                            ". The Console has the details; please send them to the package's issues page.", "OK");
+            Done(Root().gameObject, "Built the harbour" + (failed.Count > 0 ? " except " + string.Join(", ", failed) : "") + ". Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
                                     "then bake the lighting. The interiors come in a later version of this package.");
         }
 
@@ -237,8 +258,32 @@ namespace RBI.Harborlight
             GameObject g = sea.Emit(part.transform, "HL_Sea", false);
             var r = g.GetComponent<MeshRenderer>();
             r.shadowCastingMode = ShadowCastingMode.Off; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+            // The far water: a ring from the sea's outline (corners included, so nothing overlaps) out to 1.5 km, so the world's
+            // edge never shows; the fog takes it into the sky. As the original world's FarWater_Ring did.
+            {
+                const float X0 = -220f, X1 = 220f, Z0 = -260f, Z1 = 12f, Rout = 1500f;
+                Vector3 c = new Vector3((X0 + X1) * 0.5f, WaterY, (Z0 + Z1) * 0.5f);
+                var angs = new List<float>();
+                for (int i = 0; i < 96; i++) angs.Add(i * 360f / 96f);
+                foreach (Vector2 cc in new[] { new Vector2(X0, Z0), new Vector2(X1, Z0), new Vector2(X1, Z1), new Vector2(X0, Z1) })
+                    angs.Add((Mathf.Atan2(cc.x - c.x, cc.y - c.z) * Mathf.Rad2Deg + 360f) % 360f);
+                angs.Sort();
+                var far = new Multi(); MeshBuilder fb = far.Use(Std("Mat_Harbour_FarWater", new Color(0.12f, 0.16f, 0.22f), 0.7f, 0f, null));
+                float ex = (X1 - X0) * 0.5f, ez = (Z1 - Z0) * 0.5f;
+                var inner = new List<int>(); var outer = new List<int>();
+                foreach (float a in angs)
+                {
+                    Vector3 d = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad));
+                    float tx = Mathf.Abs(d.x) > 1e-5f ? ex / Mathf.Abs(d.x) : 1e9f, tz = Mathf.Abs(d.z) > 1e-5f ? ez / Mathf.Abs(d.z) : 1e9f;
+                    Vector3 pi = c + d * Mathf.Min(tx, tz), po = c + d * Rout;
+                    inner.Add(fb.Vert(pi, Vector3.up, new Vector2(pi.x, pi.z) * 0.01f)); outer.Add(fb.Vert(po, Vector3.up, new Vector2(po.x, po.z) * 0.01f));
+                }
+                for (int i = 0; i < angs.Count; i++) { int j = (i + 1) % angs.Count; fb.Quad(inner[i], outer[i], outer[j], inner[j]); }
+                GameObject fg = EmitFar(far, part.transform, "HL_FarWater");
+                if (fg != null) fg.GetComponent<MeshRenderer>().lightProbeUsage = LightProbeUsage.Off;
+            }
             Done(part, "Harbour Water: one sea plane for the harbour and the open sea (x ±220, z -260 to 12) at y " + WaterY +
-                       ". Swap Mat_Harbour_Sea for your favourite water shader if you have one.");
+                       ", and the far water out to 1.5 km so the world's edge never shows. Swap Mat_Harbour_Sea for your favourite water shader if you have one.");
         }
 
         // ------------------------------------------------------------ pier
