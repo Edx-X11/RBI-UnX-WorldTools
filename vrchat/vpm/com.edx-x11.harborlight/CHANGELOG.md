@@ -1,6 +1,11 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.5 (2026-12-15)
+
+- New: Harborlight Central (Station). The elevated railway station on the viaduct's town end, as in the original world: two 38 m platforms with edge coping, parapets and corbels; a slate trainshed on twelve steel columns with a glazed ridge and pendant lamps; and the brick station building on a stone hall, with warm windows, a glowing street entrance, the HARBORLIGHT CENTRAL sign and a clock. The bridge's portal stands as the archway at the end of the platforms.
+- New: Distant Mountains. As in the original world: two layered low-poly ranges round the land sides behind the hills, the farther one taller and paler in the haze, with sky gaps lined up with the hills' and the sunset side over the bridge left open.
+
 ## 1.0.4 (2026-12-15)
 
 - Quay and Promenade rebuilt to the original world's waterfront: a coursed granite quay wall the full width of the harbour (it stopped at x ±58 before) with separate copestones, a weed band at the waterline, mooring rings, bollards and steel ladders; flagstone pavements on both sides, granite kerbs and an asphalt road with its centre dashes; the railing with ball-topped posts; the original's 48 streetlights on both sides of the road (a slim post with an arm and a lantern); the original's 18 promenade trees in granite planters and four benches facing the harbour; and the town's streets: asphalt between the blocks and a pavement round each. Every texture is generated.
