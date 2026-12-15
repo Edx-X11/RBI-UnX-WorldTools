@@ -92,8 +92,8 @@ namespace RBI.Harborlight
             Done(part.gameObject, "Spawn Pier House: the arrival foyer at (15.6, -15.6), turned to face the lobby, dressed as a little harbour " +
                                   "house: red brick, a walnut band and stained timber, a slate gable roof with gutters, a chimney and a flag, the arched " +
                                   "back window, a panelled door, fake windows and the ARRIVALS sign, a timber platform on piles, a boardwalk with rope " +
-                                  "rails to the lobby's deck, a moored rowboat, crates, a rope coil, a life ring and door lanterns. The room inside is " +
-                                  "walkable; it is furnished in a later version.");
+                                  "rails to the lobby's deck, a moored rowboat, crates, a rope coil, a life ring and door lanterns. Furnish the room inside with " +
+                                  "Interiors > Spawn Pier House (Foyer).");
         }
 
         /// The arch of the back window, as a loop of 64 points (room-local x, y), clockwise from the top.

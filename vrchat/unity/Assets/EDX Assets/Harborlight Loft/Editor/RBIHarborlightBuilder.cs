@@ -221,7 +221,7 @@ namespace RBI.Harborlight
                 ("Hills and Road Tunnels", Hills), ("Distant Mountains", Mountains), ("Town Blocks", Town), ("RBIndustries HQ Tower", HQ),
                 ("Founders' Green", Park), ("Relay Station and Power Line", Relay), ("Woods", Woods), ("Parked Cars", Cars),
                 ("Railway Bridge and Train", Railway), ("Far Headland and Train Tunnel", FarHeadland), ("Harborlight Central", Station),
-                ("Lobby Interior", LobbyInterior), ("Media Lounge Interior", MediaLoungeInterior), ("Bedroom Interior", BedroomInterior), ("Connect the Doors", ConnectDoors),
+                ("Spawn Pier House Interior", PierHouseInterior), ("Lobby Interior", LobbyInterior), ("Media Lounge Interior", MediaLoungeInterior), ("Bedroom Interior", BedroomInterior), ("Connect the Doors", ConnectDoors),
             };
             var failed = new List<string>();
             for (int i = 0; i < steps.Length; i++)

@@ -420,20 +420,29 @@ namespace RBI.Harborlight
             return go.transform;
         }
 
-        /// A door on the back wall (at local z = back, facing +z into the room): frame, panel, brass handle and plaque. Click to go.
+        /// A door on the back wall (at local z = back, facing +z into the room).
         static GameObject Door(Multi f, Transform parent, string label, float x, float back, InMats m)
         {
-            float z = back;
-            f.Use(m.walnut).Box(new Vector3(x, 1.04f, z + 0.03f), new Vector3(0.94f, 2.08f, 0.05f));
-            foreach (float s in new[] { -1f, 1f }) f.Use(m.wainscot).Box(new Vector3(x + s * 0.51f, 1.06f, z + 0.04f), new Vector3(0.08f, 2.12f, 0.08f));
-            f.Use(m.wainscot).Box(new Vector3(x, 2.14f, z + 0.04f), new Vector3(1.1f, 0.08f, 0.08f));
-            foreach (float py in new[] { 0.55f, 1.5f }) f.Use(m.walnut).Box(new Vector3(x, py, z + 0.062f), new Vector3(0.66f, 0.7f, 0.012f));
-            f.Use(m.brass).Box(new Vector3(x + 0.36f, 1.02f, z + 0.09f), new Vector3(0.1f, 0.025f, 0.05f));
-            f.Use(m.brass).Box(new Vector3(x, 1.95f, z + 0.065f), new Vector3(0.36f, 0.08f, 0.01f));
+            return DoorAt(f, parent, label, Matrix4x4.Translate(new Vector3(x, 0f, back)), m);
+        }
 
+        /// A door on any wall: `at` puts the wall's face at local z = 0, with +z into the room. Frame, panels, a brass handle and
+        /// plaque; the clickable door object carries the plaque's text and, once connected, World Kit's teleporter.
+        static GameObject DoorAt(Multi f, Transform parent, string label, Matrix4x4 at, InMats m)
+        {
+            f.mb.Push(at, () =>
+            {
+                f.Use(m.walnut).Box(new Vector3(0f, 1.04f, 0.03f), new Vector3(0.94f, 2.08f, 0.05f));
+                foreach (float s in new[] { -1f, 1f }) f.Use(m.wainscot).Box(new Vector3(s * 0.51f, 1.06f, 0.04f), new Vector3(0.08f, 2.12f, 0.08f));
+                f.Use(m.wainscot).Box(new Vector3(0f, 2.14f, 0.04f), new Vector3(1.1f, 0.08f, 0.08f));
+                foreach (float py in new[] { 0.55f, 1.5f }) f.Use(m.walnut).Box(new Vector3(0f, py, 0.062f), new Vector3(0.66f, 0.7f, 0.012f));
+                f.Use(m.brass).Box(new Vector3(0.36f, 1.02f, 0.09f), new Vector3(0.1f, 0.025f, 0.05f));
+                f.Use(m.brass).Box(new Vector3(0f, 1.95f, 0.065f), new Vector3(0.36f, 0.08f, 0.01f));
+            });
             var go = new GameObject("Door to " + label);
             go.transform.SetParent(parent, false);
-            go.transform.localPosition = new Vector3(x, 1.04f, z + 0.08f);
+            go.transform.localPosition = at.MultiplyPoint3x4(new Vector3(0f, 1.04f, 0.08f));
+            go.transform.localRotation = at.rotation;
             var col = go.AddComponent<BoxCollider>();
             col.size = new Vector3(0.94f, 2.08f, 0.1f);
             var sign = new GameObject("Plaque");
@@ -568,11 +577,23 @@ namespace RBI.Harborlight
         }
 
         /// The wainscot: a painted panel to 0.9 m with a moulded rail, round the room's walls (not over the window or doors).
-        static void Wainscot(Multi f, float hx, float hz, InMats m, float[] doorXs, float winX0, float winX1)
+        static void Wainscot(Multi f, float hx, float hz, InMats m, float[] doorXs, float[] leftDoorZs = null, float[] frontDoorXs = null)
         {
             MeshBuilder b = f.Use(m.wainscot);
             const float H = 0.9f, T = 0.025f;
-            foreach (float s in new[] { -1f, 1f }) { b.Box(new Vector3(s * (hx - T * 0.5f), H * 0.5f, 0f), new Vector3(T, H, hz * 2f)); b.Box(new Vector3(s * (hx - 0.03f), H, 0f), new Vector3(0.06f, 0.05f, hz * 2f)); }
+            foreach (float s in new[] { -1f, 1f })
+            {
+                var zc = new List<float> { -hz };
+                if (s < 0f && leftDoorZs != null) foreach (float dz in leftDoorZs) { zc.Add(dz - 0.56f); zc.Add(dz + 0.56f); }
+                zc.Add(hz);
+                for (int i = 0; i + 1 < zc.Count; i += 2)
+                {
+                    float a = zc[i], c = zc[i + 1];
+                    if (c - a < 0.05f) continue;
+                    b.Box(new Vector3(s * (hx - T * 0.5f), H * 0.5f, (a + c) * 0.5f), new Vector3(T, H, c - a));
+                    b.Box(new Vector3(s * (hx - 0.03f), H, (a + c) * 0.5f), new Vector3(0.06f, 0.05f, c - a));
+                }
+            }
             // Back wall, round the doors.
             var cuts = new List<float> { -hx };
             foreach (float dx in doorXs) { cuts.Add(dx - 0.56f); cuts.Add(dx + 0.56f); }
@@ -585,9 +606,13 @@ namespace RBI.Harborlight
                 b.Box(new Vector3((a + c) * 0.5f, H, -hz + 0.03f), new Vector3(c - a, 0.05f, 0.06f));
             }
             // Front wall, under and beside the window (the sill wall is below the window anyway).
-            b.Box(new Vector3(0f, H * 0.5f, hz - T * 0.5f), new Vector3(hx * 2f, Mathf.Min(H, 0.8f), T));
+            var fc = new List<float> { -hx };
+            if (frontDoorXs != null) foreach (float dx in frontDoorXs) { fc.Add(dx - 0.56f); fc.Add(dx + 0.56f); }
+            fc.Add(hx);
+            for (int i = 0; i + 1 < fc.Count; i += 2)
+                if (fc[i + 1] - fc[i] > 0.05f) b.Box(new Vector3((fc[i] + fc[i + 1]) * 0.5f, Mathf.Min(H, 0.8f) * 0.5f, hz - T * 0.5f), new Vector3(fc[i + 1] - fc[i], Mathf.Min(H, 0.8f), T));
             // Skirting.
-            foreach (float s in new[] { -1f, 1f }) { b.Box(new Vector3(s * (hx - 0.012f), 0.06f, 0f), new Vector3(0.024f, 0.12f, hz * 2f)); b.Box(new Vector3(0f, 0.06f, s * (hz - 0.012f)), new Vector3(hx * 2f, 0.12f, 0.024f)); }
+            foreach (float s in new[] { -1f, 1f }) b.Box(new Vector3(s * (hx - 0.012f), 0.06f, 0f), new Vector3(0.024f, 0.12f, hz * 2f));
         }
 
         // ------------------------------------------------------------------ the rooms
@@ -600,7 +625,7 @@ namespace RBI.Harborlight
             Multi f, g;
             Transform part = RoomRoot("Media Lounge Interior", p, out f, out g);
             float hx = (p.x1 - p.x0) * 0.5f - WallT, hz = (p.z1 - p.z0) * 0.5f - WallT, ceil = p.wallTop;
-            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f }, 0f, 0f);
+            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f });
             GameObject toLobby = Door(f, part, "Lobby", -1.35f, -hz, m), toBed = Door(f, part, "Bedroom", 1.35f, -hz, m);
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.1f), 0f);
 
@@ -693,7 +718,7 @@ namespace RBI.Harborlight
             Multi f, g;
             Transform part = RoomRoot("Bedroom Interior", p, out f, out g);
             float hx = (p.x1 - p.x0) * 0.5f - WallT, hz = (p.z1 - p.z0) * 0.5f - WallT, ceil = p.wallTop;
-            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f }, 0f, 0f);
+            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f });
             Door(f, part, "Lobby", -1.35f, -hz, m); Door(f, part, "Media Lounge", 1.35f, -hz, m);
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.1f), 0f);
 
@@ -778,9 +803,11 @@ namespace RBI.Harborlight
             Multi f, g;
             Transform part = RoomRoot("Lobby Interior", p, out f, out g);
             float hx = (p.x1 - p.x0) * 0.5f - WallT, hz = (p.z1 - p.z0) * 0.5f - WallT, ceil = p.wallTop;
-            Wainscot(f, hx, hz, m, new[] { -2.3f, 2.3f }, p.winX0, p.winX1);
+            Wainscot(f, hx, hz, m, new[] { -2.3f, 2.3f }, new[] { -1.66f });
+            DoorAt(f, part, "Pier House", Matrix4x4.TRS(new Vector3(-hx, 0f, -1.66f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), m);
             Door(f, part, "Media Lounge", -2.3f, -hz, m); Door(f, part, "Bedroom", 2.3f, -hz, m);
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.2f), 0f);
+            Arrival(part, "Arrival from the Pier House", new Vector3(-hx + 1.1f, 0.05f, -1.66f), 90f);
 
             // The hearth (left wall): a stone surround and hearth slab, a walnut mantel, glowing embers behind a black grate.
             f.mb.Push(Matrix4x4.Translate(new Vector3(-hx, 0f, 0f)), () =>
@@ -806,11 +833,11 @@ namespace RBI.Harborlight
             Rug(f, new Vector3(-1.5f, 0f, 0f), new Vector2(2.4f, 2.6f), m.rugB);
             Sofa(f, Matrix4x4.TRS(new Vector3(-0.2f, 0f, 0f), Quaternion.Euler(0f, -90f, 0f), Vector3.one), 2.2f, m.rose, m.walnut, m.sage);
             Table(f, Matrix4x4.Translate(new Vector3(-1.5f, 0f, 0f)), new Vector3(0.6f, 0.42f, 1.0f), m.walnut, m.walnut, true);
-            Armchair(f, Matrix4x4.TRS(new Vector3(-1.9f, 0f, -1.75f), Quaternion.Euler(0f, 30f, 0f), Vector3.one), m.sage, m.walnut);
+            Armchair(f, Matrix4x4.TRS(new Vector3(-1.2f, 0f, -1.9f), Quaternion.Euler(0f, 20f, 0f), Vector3.one), m.sage, m.walnut);
             Seat(part, "Sofa Seat (Left)", new Vector3(-0.4f, 0.42f, -0.65f), -90f, new Vector3(0.6f, 0.5f, 0.6f));
             Seat(part, "Sofa Seat (Middle)", new Vector3(-0.4f, 0.42f, 0f), -90f, new Vector3(0.6f, 0.5f, 0.6f));
             Seat(part, "Sofa Seat (Right)", new Vector3(-0.4f, 0.42f, 0.65f), -90f, new Vector3(0.6f, 0.5f, 0.6f));
-            Seat(part, "Armchair Seat", new Vector3(-1.88f, 0.45f, -1.72f), 30f, new Vector3(0.6f, 0.5f, 0.6f));
+            Seat(part, "Armchair Seat", new Vector3(-1.19f, 0.45f, -1.87f), 20f, new Vector3(0.6f, 0.5f, 0.6f));
             Solid(part, "Sofa Collider", new Vector3(-0.2f, 0.4f, 0f), new Vector3(0.88f, 0.8f, 2.2f));
 
             // The kitchen (right wall): base cabinets with an oak worktop, a sink, open shelves with mugs, a kettle.
@@ -875,27 +902,126 @@ namespace RBI.Harborlight
         public static void ConnectDoors()
         {
             Transform root = Root();
-            Transform lobby = root.Find("Lobby Interior"), media = root.Find("Media Lounge Interior"), bed = root.Find("Bedroom Interior");
+            Transform lobby = root.Find("Lobby Interior"), media = root.Find("Media Lounge Interior"), bed = root.Find("Bedroom Interior"), foyer = root.Find("Spawn Pier House Interior");
             Func<Transform, Transform> arrive = t => t != null ? t.Find("Arrival Point") : null;
             Func<Transform, string, GameObject> door = (t, to) => { Transform d = t != null ? t.Find("Door to " + to) : null; return d != null ? d.gameObject : null; };
             int n = 0;
             var links = new (GameObject door, Transform to, string room)[] {
                 (door(lobby, "Media Lounge"), arrive(media), "Media Lounge"), (door(lobby, "Bedroom"), arrive(bed), "Bedroom"),
                 (door(media, "Lobby"), arrive(lobby), "lobby"), (door(media, "Bedroom"), arrive(bed), "Bedroom"),
-                (door(bed, "Lobby"), arrive(lobby), "lobby"), (door(bed, "Media Lounge"), arrive(media), "Media Lounge") };
+                (door(bed, "Lobby"), arrive(lobby), "lobby"), (door(bed, "Media Lounge"), arrive(media), "Media Lounge"),
+                (door(lobby, "Pier House"), arrive(foyer), "pier house"), (door(foyer, "Lobby"), foyer != null && lobby != null ? lobby.Find("Arrival from the Pier House") : null, "lobby") };
             foreach (var l in links)
             {
                 if (l.door == null || l.to == null) continue;
                 WireDoor(l.door, l.to, l.room); n++;
             }
-            Debug.Log("[RBI Harborlight Loft] Connected " + n + " of 6 doors between the lobby, the Media Lounge and the Bedroom." +
-                      (n < 6 ? " Build all three interiors, then run this again." : ""));
+            Debug.Log("[RBI Harborlight Loft] Connected " + n + " of 8 doors between the pier house, the lobby, the Media Lounge and the Bedroom." +
+                      (n < 8 ? " Build all four interiors, then run this again." : ""));
         }
 
-        [MenuItem(Menu + "Interiors/Build All Three", false, 50)]
+        [MenuItem(Menu + "Interiors/Build All Four", false, 50)]
         public static void BuildInteriors()
         {
-            LobbyInterior(); MediaLoungeInterior(); BedroomInterior(); ConnectDoors();
+            PierHouseInterior(); LobbyInterior(); MediaLoungeInterior(); BedroomInterior(); ConnectDoors();
+        }
+
+        [MenuItem(Menu + "Interiors/Spawn Pier House (Foyer)", false, 39)]
+        public static void PierHouseInterior()
+        {
+            InMats m = InteriorMats();
+            var part = Part("Spawn Pier House Interior").transform;
+            part.SetPositionAndRotation(PierHouseAt, Quaternion.Euler(0f, PierHouseYaw, 0f));
+            var f = new Multi(); var g = new Multi();
+            float hx = PHX - PHWallT, hz = PHZ - PHWallT, ceil = PHTop - 0.2f;
+            // Wainscot on the side walls and the front (the back wall has the arched window).
+            Wainscot(f, hx, hz, m, new float[0], new[] { -0.4f }, new[] { 0f });
+            DoorAt(f, part, "Lobby", Matrix4x4.TRS(new Vector3(0f, 0f, hz), Quaternion.Euler(0f, 180f, 0f), Vector3.one), m);
+            Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, 1.45f), 180f);
+            var spawn = Arrival(part, "Spawn Point (put it in the scene descriptor's Spawns)", new Vector3(0f, 0.05f, -1.3f), 0f);
+
+            // The spawn pad: a brass ring and compass inlay in the floor; a coir welcome mat at the door.
+            f.mb.Push(Matrix4x4.Translate(new Vector3(0f, 0.004f, -1.3f)), () =>
+            {
+                f.Use(m.brass).Lathe(new[] { new Vector2(0.42f, 0f), new Vector2(0.46f, 0f) }, 32);
+                MeshBuilder b = f.Use(m.brass);
+                for (int i = 0; i < 4; i++)
+                {
+                    float a = i * Mathf.PI * 0.5f;
+                    Vector3 d = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)), sd = new Vector3(-d.z, 0f, d.x);
+                    b.Quad(b.Vert(sd * 0.05f, Vector3.up, Vector2.zero), b.Vert(d * 0.38f, Vector3.up, Vector2.zero), b.Vert(-sd * 0.05f, Vector3.up, Vector2.zero), b.Vert(Vector3.zero, Vector3.up, Vector2.zero));
+                }
+            });
+            Rug(f, new Vector3(0f, 0f, hz - 0.6f), new Vector2(1.2f, 0.7f), CoirMat());
+
+            // A walnut console with a lamp (right), an umbrella stand and the world directory by the door, a bench under the window.
+            Table(f, Matrix4x4.TRS(new Vector3(hx - 0.22f, 0f, 1.2f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(1.1f, 0.8f, 0.36f), m.walnut, m.walnut);
+            TableLamp(f, g, new Vector3(hx - 0.22f, 0.8f, 1.45f), m);
+            f.mb.Push(Matrix4x4.Translate(new Vector3(-1.05f, 0f, hz - 0.28f)), () =>
+            {
+                f.Use(m.brass).Lathe(new[] { new Vector2(0f, 0f), new Vector2(0.13f, 0f), new Vector2(0.13f, 0.55f), new Vector2(0.12f, 0.55f), new Vector2(0.12f, 0.02f), new Vector2(0f, 0.02f) }, 16);
+                foreach (float a in new[] { 0.3f, 2.4f })
+                    Rod(f.Use(m.iron), new Vector3(Mathf.Cos(a) * 0.05f, 0.02f, Mathf.Sin(a) * 0.05f), new Vector3(Mathf.Cos(a) * 0.08f, 0.85f, Mathf.Sin(a) * 0.08f), 0.012f, 6);
+            });
+            Print(f, new Vector3(-2.0f, 1.55f, hz - 0.02f), Vector3.back, new Vector2(0.7f, 0.9f), m.walnut, DirectoryMat());
+            f.Use(m.walnut).Box(new Vector3(0f, 0.42f, -hz + 0.25f), new Vector3(1.4f, 0.06f, 0.42f));
+            foreach (float s in new[] { -0.62f, 0.62f }) f.Use(m.walnut).Box(new Vector3(s, 0.2f, -hz + 0.25f), new Vector3(0.06f, 0.4f, 0.38f));
+            f.Use(m.sage).Box(new Vector3(0f, 0.49f, -hz + 0.25f), new Vector3(1.32f, 0.08f, 0.4f));
+            Seat(part, "Window Bench (Left)", new Vector3(-0.35f, 0.45f, -hz + 0.3f), 0f, new Vector3(0.6f, 0.4f, 0.42f));
+            Seat(part, "Window Bench (Right)", new Vector3(0.35f, 0.45f, -hz + 0.3f), 0f, new Vector3(0.6f, 0.4f, 0.42f));
+            Solid(part, "Console Collider", new Vector3(hx - 0.22f, 0.4f, 1.2f), new Vector3(0.36f, 0.8f, 1.1f));
+            Plant(f, new Vector3(-hx + 0.35f, 0f, hz - 0.35f), 0.8f, m, 21);
+
+            // World Kit: the mirror (left), the guestbook by the door, the Welcome Guide with Night Mode (right).
+            if (!UnXRoomProp(RBIWorldKitBuilder.Mirror, part, "RBI Mirror", new Vector3(-hx + 0.03f, 0.25f, -0.4f), -90f, 0.75f)) Slot(part, "Mirror", new Vector3(-hx + 0.03f, 1.4f, -0.4f), -90f);
+            if (!UnXRoomProp(RBIWorldKitBuilder.Guestbook, part, "RBI Guestbook", new Vector3(1.95f, 0.1f, hz - 0.03f), 0f, 0.8f)) Slot(part, "Guestbook", new Vector3(1.95f, 1.5f, hz - 0.03f), 0f);
+            if (!UnXRoomProp(RBIWorldKitBuilder.WelcomeGuide, part, "RBI Welcome Guide", new Vector3(hx - 0.03f, 0f, -0.9f), 90f)) Slot(part, "Welcome Guide", new Vector3(hx - 0.03f, 1.4f, -0.9f), 90f);
+
+            Transform lights = new GameObject("Lights").transform; lights.SetParent(part, false);
+            Lamp(lights, "Sconce (Left) 2600K", new Vector3(-hx + 0.3f, 2.2f, 1.2f), new Color(1f, 0.72f, 0.45f), 3.5f, 0.8f);
+            Lamp(lights, "Sconce (Right) 2600K", new Vector3(hx - 0.3f, 2.2f, -1.2f), new Color(1f, 0.72f, 0.45f), 3.5f, 0.8f);
+            Lamp(lights, "Console Lamp 2700K", new Vector3(hx - 0.25f, 1.1f, 1.45f), new Color(1f, 0.74f, 0.48f), 2.5f, 0.6f);
+            Lamp(lights, "Fill 3500K", new Vector3(0f, ceil - 0.4f, 0f), new Color(1f, 0.86f, 0.7f), 5f, 0.35f);
+            foreach (float s in new[] { -1f, 1f })
+            {
+                f.Use(m.brass).Box(new Vector3(s * (hx - 0.03f), 2.1f, -s * 1.2f), new Vector3(0.06f, 0.2f, 0.14f));
+                g.Use(m.glowShade).Box(new Vector3(s * (hx - 0.09f), 2.22f, -s * 1.2f), new Vector3(0.12f, 0.14f, 0.2f));
+            }
+            Probes(part, "Reflection and Light Probes", new Vector3(hx, 0f, hz), ceil);
+
+            Finish(part, "PierHouseFoyer", f, g);
+            Done(part.gameObject, "Spawn Pier House Interior: the arrival foyer, with a brass spawn inlay (set its Spawn Point in your scene " +
+                                  "descriptor), a coir mat, a walnut console and lamp, an umbrella stand, the world directory, a window bench, " +
+                                  "World Kit's mirror, guestbook and Welcome Guide with Night Mode, sconces and a door to the lobby.");
+        }
+
+        static Material CoirMat()
+        {
+            return InTex("Mat_Interior_CoirMat", RugTex("Tex_Interior_CoirMat", new Color(0.55f, 0.42f, 0.26f), new Color(0.30f, 0.22f, 0.14f), new Color(0.30f, 0.22f, 0.14f), 431), 0.02f, true);
+        }
+
+        /// The world directory: the rooms and where they are, in walnut and brass colours, on cream paper.
+        static Material DirectoryMat()
+        {
+            const int W = 192, H = 256; var px = new Color[W * H];
+            Color paper = new Color(0.93f, 0.89f, 0.82f), ink = new Color(0.24f, 0.14f, 0.09f), rose = new Color(0.77f, 0.42f, 0.47f);
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    float u = x / (float)(W - 1), v = y / (float)(H - 1);
+                    Color c = paper;
+                    if (u < 0.05f || u > 0.95f || v < 0.04f || v > 0.96f) c = ink;
+                    else if (v > 0.82f && v < 0.9f && Mathf.Abs(u - 0.5f) < 0.32f) c = Mathf.Repeat(u * 30f, 1f) < 0.6f ? rose : paper;   // a heading
+                    else
+                        for (int r = 0; r < 5; r++)
+                        {
+                            float row = 0.7f - r * 0.13f;
+                            if (Mathf.Abs(v - row) < 0.02f && u > 0.12f && u < 0.55f + 0.1f * Hash(r, 1, 7) && Mathf.Repeat(u * 40f, 1f) < 0.7f) c = ink;
+                            if (Mathf.Abs(v - row) < 0.025f && Mathf.Abs(u - 0.82f) < 0.04f) c = rose;
+                        }
+                    px[y * W + x] = c;
+                }
+            return InTex("Mat_Interior_Directory", SaveTex("Tex_Interior_Directory", W, H, px, TextureWrapMode.Clamp, false), 0.2f, true);
         }
 
         /// The hearth's light: a gentle, uneven flicker over 3.7 s (an Animator on the light; local, no Udon).
