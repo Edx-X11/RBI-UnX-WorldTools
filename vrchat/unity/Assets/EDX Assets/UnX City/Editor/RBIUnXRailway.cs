@@ -250,9 +250,9 @@ namespace RBI.UnXCity
 
         /// A tunnel portal at `x`, facing back along -dir (so the train runs into it going +dir), with a dark tunnel behind
         /// it and a block of hillside or buildings round the tunnel. Submeshes: stone, dark.
-        public static void Portal(B.Builder b, int stone, int dark, float x, float dir, float railY, float halfWidth, float height)
+        public static void Portal(B.Builder b, int stone, int dark, float x, float dir, float railY, float halfWidth, float height, float openHalf = 2.7f)
         {
-            float bottom = -1f, top = railY + height, hw = 2.7f, spring = railY + 3.9f, crown = railY + 6.3f;
+            float bottom = -1f, top = railY + height, hw = openHalf, spring = railY + 3.9f, crown = spring + openHalf * 0.89f;
             float zIn = TunnelDepth + 6f;
             float xf = x, xb = x + dir * zIn;
             Vector3 face = Vector3.left * dir;
@@ -335,9 +335,13 @@ namespace RBI.UnXCity
 
         // ------------------------------------------------------------ the brick viaduct
 
-        public static void CreateViaduct()
+        public static void CreateViaduct() { CreateViaduct(B.Here(), 0f); }
+
+        /// The viaduct with its middle at `at`, running along x turned by `yaw` degrees. Returns its root.
+        public static GameObject CreateViaduct(Vector3 at, float yaw)
         {
-            var root = B.Root("RBI Viaduct", B.Here());
+            var root = B.Root("RBI Viaduct", at);
+            root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var m = Materials();
             const float Length = 180f, DeckY = 12f, Span = 15f, Width = 7.4f, PierHalf = 1.2f;
             float railY = DeckY + 0.45f, hl = Length * 0.5f, hw = Width * 0.5f;
@@ -394,14 +398,19 @@ namespace RBI.UnXCity
             B.Done(root, "Viaduct: 12 brick arches with parapets, rails and overhead wires, tunnel portals at both ends, and a three-car " +
                          "electric train every 75 s on the server clock (everyone sees the same train). It comes out of one tunnel and goes into " +
                          "the other. Give Rumble a looping train sound (your own or a CC0 one).");
+            return root;
         }
 
         // ------------------------------------------------------------ the cantilever bridge
 
         [MenuItem(B.Menu + "Create Railway Bridge with Train", false, 23)]
-        public static void CreateBridge()
+        public static void CreateBridge() { CreateBridge(B.Here(), 0f); }
+
+        /// The bridge with its middle at `at`, running along x turned by `yaw` degrees. Returns its root.
+        public static GameObject CreateBridge(Vector3 at, float yaw)
         {
-            var root = B.Root("RBI Railway Bridge", B.Here());
+            var root = B.Root("RBI Railway Bridge", at);
+            root.transform.rotation = Quaternion.Euler(0f, yaw, 0f);
             var m = Materials();
             const float DeckY = 14f, TowerHalf = 5f, ArmLen = 10f, TowerTop = 38f, TowerBase = 1.5f;
             float railY = DeckY + 0.45f;
@@ -444,6 +453,7 @@ namespace RBI.UnXCity
             B.Done(root, "Railway bridge: two red steel cantilever towers with curved arms, a truss span between them, granite approach " +
                          "piers and tunnel portals at both ends, after Harborlight Loft's bridge. A three-car train crosses every 160 s on the " +
                          "server clock. Put your water at y 0; the caissons stand in it. Give Rumble a looping train sound.");
+            return root;
         }
 
         // A tower column point at height y, tapering in as it rises. sx: along the bridge (x), sz: across it (z).

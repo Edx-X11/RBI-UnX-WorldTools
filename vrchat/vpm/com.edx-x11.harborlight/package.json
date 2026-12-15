@@ -1,0 +1,33 @@
+{
+  "name": "com.edx-x11.harborlight",
+  "displayName": "RBI Harborlight Loft",
+  "version": "1.0.0",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.harborlight-1.0.0.zip",
+  "unity": "2022.3",
+  "description": "Rebuild Harborlight Loft, E_DX's cozy harbour world for VRChat, from scratch with your own builders, in the world's own layout. This first version builds the harbour: the sea, the slate pier under the lobby and the two suites with walkways and amber bollards, the quay, promenade, streetlights, trees and road, two stone stairs, the two headlands with road tunnels, reefs and skerries, the lighthouse island with beams that turn on the server clock, the DJ island and its causeway, and the red cantilever railway bridge. One button builds it all, or each part on its own. Find it in the RBI Hub (EDX Assets > RBI Hub).",
+  "author": {
+    "name": "Maddie/Matta (E_DX)",
+    "url": "https://maddie.etworks.xyz/"
+  },
+  "license": "MIT",
+  "licensesUrl": "https://github.com/Edx-X11/RBI-UnX-WorldTools/blob/main/LICENSE",
+  "documentationUrl": "https://github.com/Edx-X11/RBI-UnX-WorldTools/wiki/Harborlight-Loft",
+  "changelogUrl": "https://github.com/Edx-X11/RBI-UnX-WorldTools/blob/main/vrchat/vpm/com.edx-x11.harborlight/CHANGELOG.md",
+  "keywords": [
+    "vrchat",
+    "udon",
+    "world",
+    "harbour",
+    "harbor",
+    "pier",
+    "lighthouse",
+    "bridge",
+    "railway",
+    "coast",
+    "cozy"
+  ],
+  "vpmDependencies": {
+    "com.vrchat.worlds": ">=3.10.4",
+    "com.edx-x11.unxcity": ">=1.1.0"
+  }
+}

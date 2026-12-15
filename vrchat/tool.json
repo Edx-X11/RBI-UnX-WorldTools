@@ -24,6 +24,11 @@
       "name": "com.edx-x11.unxos",
       "folder": "UnX OS",
       "unitypackage": "RBI-UnX-OS.unitypackage"
+    },
+    {
+      "name": "com.edx-x11.harborlight",
+      "folder": "Harborlight Loft",
+      "unitypackage": "RBI-Harborlight-Loft.unitypackage"
     }
   ]
 }
