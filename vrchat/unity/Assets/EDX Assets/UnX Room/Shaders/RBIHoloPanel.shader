@@ -53,11 +53,11 @@ Shader "RBI/UnX/Holo Panel"
             {
                 float4 tex = tex2D(_MainTex, i.uv);
                 float4 c = lerp(_Bottom, _Top, i.uv.y);
-                float line = 0.85 + 0.15 * sin((i.uv.y + _Time.y * 0.03) * _Lines * 6.2831853);
+                float scan = 0.85 + 0.15 * sin((i.uv.y + _Time.y * 0.03) * _Lines * 6.2831853);
                 float2 e = min(i.uv, 1.0 - i.uv);
                 float edge = 1.0 - smoothstep(0.0, _EdgeWidth, min(e.x, e.y));
                 float flick = 1.0 - _Flicker * frac(sin(floor(_Time.y * 15.0) * 12.9898) * 43758.5453);
-                c.rgb = c.rgb * line + _Edge.rgb * edge;
+                c.rgb = c.rgb * scan + _Edge.rgb * edge;
                 c.a = saturate(c.a + edge * 0.6) * tex.a * i.color.a * flick;
                 c.rgb *= i.color.rgb;
                 c.a *= UnityGet2DClipping(i.local.xy, _ClipRect);
