@@ -34,8 +34,8 @@ The builders are ported from the editor scripts that made the original world, so
 | **Town Blocks** | The town's 66 blocks behind the promenade, laid out as in the original world, with parapets, setback storeys, stair and lift houses, water tanks on legs and windows on every side. About a third are lit, and a few switch on and off over a slow loop. |
 | **Interiors: Lobby** | A stone hearth with a flickering ember glow, a rose sofa and sage armchair, a sage kitchen with an oak worktop and shelves of mugs, a table for two by the window, and an aquarium between the doors. |
 | **Interiors: Media Lounge** | A cinema wall with a VideoRBI Lounge player, a walnut credenza and floor speakers, a sofa, armchair and beanbags, a walnut bar with stools, and a fish tank. |
-| **Interiors: Bedroom** | A double bed, nightstands and lamps, posters, fairy lights, curtains, a gaming desk with an RBI CRT monitor and lava lamp, a clock and a bookcase. |
-| **Interiors: Connect the Doors** | Wires each room's two doors to the other rooms' arrival points. Click a door to step through; only you move. |
+| **Interiors: Bedroom** | A double bed, nightstands and lamps, posters, fairy lights, curtains, a gaming desk with an RBI CRT monitor and lava lamp, a clock, a bookcase and a mirror. |
+| **Interiors: Connect the Doors** | Wires each room's two doors to the other rooms' arrival points. Click a door: the screen fades, you step through, and only you move (RBI World Kit doors). |
 | **Dusk Light and Fog** | The original world's mauve fog (exponential squared, density 0.011) and ambient light, a low warm sun over the open sea, and a dusk sky if the scene has none. These are scene settings. |
 
 North is −z (out to sea) and the town side is +z. The coast, hills and bridge are distant scenery: not walkable, no shadows, cheap to draw. After building, bake the lighting. If you use RBI Atmos, its sky and weather take over from the dusk sky.

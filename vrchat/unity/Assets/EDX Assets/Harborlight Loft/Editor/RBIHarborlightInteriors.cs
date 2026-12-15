@@ -3,7 +3,7 @@
 // media lounge's cinema and bar): where each piece stood, its size and its colours. The furniture, prints, rugs and textures are
 // generated here. Third-party props the original used (books, plushies, the bought sofa and armchair, the aquarium) are left as
 // labelled slots, so you can drop your own in. The lounge's TV is a VideoRBI player when VideoRBI is in the project, and the fish
-// tanks, lava lamp and clock come from RBI UnX Room.
+// tanks, lava lamp and clock come from RBI UnX Room, and the doors, seats and mirror from RBI World Kit.
 #if UNITY_EDITOR
 using System;
 using System.Collections.Generic;
@@ -11,6 +11,7 @@ using UdonSharpEditor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using RBI.WorldKit;
 using VRC.SDK3.Components;
 using static RBI.Harborlight.HL;
 using Object = UnityEngine.Object;
@@ -395,8 +396,9 @@ namespace RBI.Harborlight
             enter.transform.localPosition = new Vector3(0f, 0.02f, 0.05f);
             st.stationEnterPlayerLocation = enter.transform;
             st.stationExitPlayerLocation = enter.transform;
-            var seat = go.AddUdonSharpComponent<RBIHarborlightSeat>();
+            var seat = go.AddUdonSharpComponent<RBISeat>();
             seat.station = st;
+            seat.sitText = name.StartsWith("Bed (Lie") ? "Lie down" : "Sit";
             EditorUtility.SetDirty(seat);
         }
 
@@ -445,13 +447,34 @@ namespace RBI.Harborlight
             return go;
         }
 
-        static void WireDoor(GameObject door, Transform arrival)
+        /// World Kit's door: fade to black, step through, fade back in (only you move).
+        static void WireDoor(GameObject door, Transform arrival, string roomName)
         {
             if (door == null || arrival == null) return;
-            var d = door.AddUdonSharpComponent<RBIHarborlightDoor>();
-            d.arrival = arrival;
-            d.InteractionText = door.name;
+            var d = door.GetComponent<RBIDoorTeleporter>();
+            if (d == null) d = door.AddUdonSharpComponent<RBIDoorTeleporter>();
+            d.destination = arrival;
+            d.destinationName = "the " + roomName;
+            d.fadeSphere = DoorFade();
             EditorUtility.SetDirty(d);
+        }
+
+        /// The shared fade sphere World Kit's doors use (the same one World Kit's own Door Pair makes).
+        static Renderer DoorFade()
+        {
+            const string name = "RBI Screen Fade (doors)";
+            var existing = GameObject.Find(name);
+            if (existing != null && existing.GetComponent<Renderer>() != null) return existing.GetComponent<Renderer>();
+            var s = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            s.name = name;
+            Undo.RegisterCreatedObjectUndo(s, "Fade sphere");
+            Object.DestroyImmediate(s.GetComponent<Collider>());
+            s.transform.SetParent(Root(), false);
+            s.transform.localScale = Vector3.one * 0.6f;
+            var r = s.GetComponent<Renderer>();
+            r.sharedMaterial = Mat("RBI Screen Fade", "RBI/World Kit/Screen Fade", m => m.color = new Color(0, 0, 0, 0));
+            r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.enabled = false;
+            return r;
         }
 
         static Light Lamp(Transform parent, string name, Vector3 pos, Color col, float range, float intensity, LightmapBakeType bake = LightmapBakeType.Baked)
@@ -491,12 +514,12 @@ namespace RBI.Harborlight
             go.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
         }
 
-        /// Runs one of RBI UnX Room's builders and moves what it made into the room. False if UnX Room made nothing yet.
+        /// Runs one of RBI UnX Room's or World Kit's builders and moves what it made into the room. False if it made nothing yet.
         static bool UnXRoomProp(Action make, Transform parent, string expectName, Vector3 pos, float yaw, float scale = 1f)
         {
             GameObject before = Selection.activeGameObject;
             try { make(); }
-            catch (Exception e) { Debug.LogWarning("[RBI Harborlight Loft] RBI UnX Room couldn't make " + expectName + ": " + e.Message); return false; }
+            catch (Exception e) { Debug.LogWarning("[RBI Harborlight Loft] Couldn't make " + expectName + ": " + e.Message); return false; }
             GameObject made = Selection.activeGameObject;
             if (made == null || made == before || !made.name.StartsWith(expectName)) return false;
             made.transform.SetParent(parent, false);
@@ -729,7 +752,8 @@ namespace RBI.Harborlight
             if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.SegmentClock, part, "RBI Segment Clock", new Vector3(-hx + 0.25f, 0.55f, -0.45f), 90f))
                 Slot(part, "Clock", new Vector3(-hx + 0.25f, 0.55f, -0.45f), 90f);
             Plant(f, new Vector3(hx - 0.35f, 0f, -hz + 0.35f), 0.9f, m, 13);
-            Slot(part, "Heart mirror", new Vector3(hx - 0.02f, 1.55f, 0.4f), -90f);
+            if (!UnXRoomProp(RBIWorldKitBuilder.Mirror, part, "RBI Mirror", new Vector3(hx - 0.03f, 0.35f, 0.2f), 90f, 0.75f))
+                Slot(part, "Mirror", new Vector3(hx - 0.03f, 1.5f, 0.2f), 90f);
             Slot(part, "Plushies on the bed", new Vector3(-hx + 0.5f, 0.6f, 0.55f), 90f);
             Slot(part, "Book on the nightstand", new Vector3(-hx + 0.25f, 0.56f, 1.55f), 90f);
 
@@ -743,7 +767,7 @@ namespace RBI.Harborlight
             Finish(part, "Bedroom", f, g);
             Done(part.gameObject, "Bedroom Interior: a double bed with a sage headboard, cream duvet and rose throw (lie down or sit on it), walnut " +
                                   "nightstands with lamps, a cream and sage rug, posters, fairy lights, curtains, a gaming desk with " +
-                                  (monitor ? "an RBI CRT monitor" : "a monitor slot") + " and chair, a bookcase, a plant, wainscot and two doors.");
+                                  (monitor ? "an RBI CRT monitor" : "a monitor slot") + " and chair, a bookcase, a mirror, a plant, wainscot and two doors.");
         }
 
         [MenuItem(Menu + "Interiors/Lobby", false, 42)]
@@ -855,15 +879,14 @@ namespace RBI.Harborlight
             Func<Transform, Transform> arrive = t => t != null ? t.Find("Arrival Point") : null;
             Func<Transform, string, GameObject> door = (t, to) => { Transform d = t != null ? t.Find("Door to " + to) : null; return d != null ? d.gameObject : null; };
             int n = 0;
-            foreach (var pair in new[] {
-                new KeyValuePair<GameObject, Transform>(door(lobby, "Media Lounge"), arrive(media)), new KeyValuePair<GameObject, Transform>(door(lobby, "Bedroom"), arrive(bed)),
-                new KeyValuePair<GameObject, Transform>(door(media, "Lobby"), arrive(lobby)), new KeyValuePair<GameObject, Transform>(door(media, "Bedroom"), arrive(bed)),
-                new KeyValuePair<GameObject, Transform>(door(bed, "Lobby"), arrive(lobby)), new KeyValuePair<GameObject, Transform>(door(bed, "Media Lounge"), arrive(media)) })
+            var links = new (GameObject door, Transform to, string room)[] {
+                (door(lobby, "Media Lounge"), arrive(media), "Media Lounge"), (door(lobby, "Bedroom"), arrive(bed), "Bedroom"),
+                (door(media, "Lobby"), arrive(lobby), "lobby"), (door(media, "Bedroom"), arrive(bed), "Bedroom"),
+                (door(bed, "Lobby"), arrive(lobby), "lobby"), (door(bed, "Media Lounge"), arrive(media), "Media Lounge") };
+            foreach (var l in links)
             {
-                if (pair.Key == null || pair.Value == null) continue;
-                var old = pair.Key.GetComponent<RBIHarborlightDoor>();
-                if (old != null) { old.arrival = pair.Value; EditorUtility.SetDirty(old); n++; continue; }
-                WireDoor(pair.Key, pair.Value); n++;
+                if (l.door == null || l.to == null) continue;
+                WireDoor(l.door, l.to, l.room); n++;
             }
             Debug.Log("[RBI Harborlight Loft] Connected " + n + " of 6 doors between the lobby, the Media Lounge and the Bedroom." +
                       (n < 6 ? " Build all three interiors, then run this again." : ""));
