@@ -1,6 +1,10 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.8 (2026-12-15)
+
+- The pier deck no longer looks like water: it was plain dark slate, almost the sea's colour, so the walkways read as flooded (Unity's scene grid at y 0, just above the deck, made it worse). It is now pale slate flags with light stone coping, and its 40 cm sides are a dark wet-stone face down to the sea, so the deck stands clear of the water.
+
 ## 1.0.7 (2026-12-15)
 
 - Fixed: Relay Station and Power Line stopped with an error at the hut's sign, and Build Harborlight Loft stopped with it, so the woods, the parked cars, the railway bridge and Harborlight Central were never built.

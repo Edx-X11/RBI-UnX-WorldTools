@@ -306,13 +306,19 @@ namespace RBI.Harborlight
         public static void Pier()
         {
             var part = Part("Harbour Pier");
-            // Submeshes: 0 slate deck, 1 coping, 2 timber piles, 3 bollard metal, 4 bollard glow.
-            var b = new B.Builder(5);
+            // Submeshes: 0 slate deck, 1 coping, 2 timber piles, 3 bollard metal, 4 bollard glow, 5 the deck's wet stone sides.
+            var b = new B.Builder(6);
             var rects = PierRects();
             foreach (Rect2 r in rects)
             {
                 float cx = (r.x0 + r.x1) * 0.5f, cz = (r.z0 + r.z1) * 0.5f, sx = r.x1 - r.x0, sz = r.z1 - r.z0;
                 b.Box(0, new Vector3(cx, DeckTop - 0.2f, cz), new Vector3(sx, 0.4f, sz), true);
+                // The deck's sides: a darker wet stone face down to the sea, just proud of the deck's own sides.
+                float fy = (DeckTop - 0.06f + WaterY - 0.1f) * 0.5f, fh = DeckTop - 0.06f - (WaterY - 0.1f);
+                b.Box(5, new Vector3(cx, fy, r.z0 - 0.01f), new Vector3(sx + 0.04f, fh, 0.02f));
+                b.Box(5, new Vector3(cx, fy, r.z1 + 0.01f), new Vector3(sx + 0.04f, fh, 0.02f));
+                b.Box(5, new Vector3(r.x0 - 0.01f, fy, cz), new Vector3(0.02f, fh, sz));
+                b.Box(5, new Vector3(r.x1 + 0.01f, fy, cz), new Vector3(0.02f, fh, sz));
                 // Coping round the edge, a lighter slate a little proud of the deck.
                 b.Box(1, new Vector3(cx, DeckTop + 0.02f, r.z0 + 0.12f), new Vector3(sx, 0.05f, 0.24f));
                 b.Box(1, new Vector3(cx, DeckTop + 0.02f, r.z1 - 0.12f), new Vector3(sx, 0.05f, 0.24f));
@@ -338,8 +344,10 @@ namespace RBI.Harborlight
             }
             Emit(part.transform, "Slate Deck", b, "HL Pier", new[]
             {
-                Plain("Pier Slate", Slate, 0.32f), Plain("Pier Coping", SlateLight, 0.25f), Aged("Pier Piles", Timber, 0.7f),
+                TexMat("Mat_Pier_SlateFlags", FlagstoneTex("Tex_Pier_SlateFlags", new Color(0.40f, 0.40f, 0.41f), 2, 151), 1f / 1.2f, 1f / 1.2f, 0.3f),
+                TexMat("Mat_Pier_CopingStone", StoneSpeckleTex("Tex_Pier_CopingStone", new Color(0.58f, 0.56f, 0.52f), 153), 1f, 1f, 0.2f), Aged("Pier Piles", Timber, 0.7f),
                 Plain("Bollard Charcoal", Charcoal, 0.45f, 0.6f), Glow("Bollard Amber", Amber, 1.6f),
+                Std("Mat_Pier_WetStoneSides", new Color(0.10f, 0.10f, 0.10f), 0.7f, 0f, null),
             }, true);
             Done(part, "Harbour Pier: slate deck under the lobby (at the origin), the Media Lounge (x -35) and the Bedroom (x +35), 1.6 m " +
                        "round each, with walkways between them, coping, timber piles and amber bollards. Walkable.");
