@@ -1,6 +1,10 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.4 (2026-12-15)
+
+- Quay and Promenade rebuilt to the original world's waterfront: a coursed granite quay wall the full width of the harbour (it stopped at x ±58 before) with separate copestones, a weed band at the waterline, mooring rings, bollards and steel ladders; flagstone pavements on both sides, granite kerbs and an asphalt road with its centre dashes; the railing with ball-topped posts; the original's 48 streetlights on both sides of the road (a slim post with an arm and a lantern); the original's 18 promenade trees in granite planters and four benches facing the harbour; and the town's streets: asphalt between the blocks and a pavement round each. Every texture is generated.
+
 ## 1.0.3 (2026-12-15)
 
 - New: Founders' Green. The park behind the town-side pavement, as in the original world: a lawn with three gentle rises, three gravel paths meeting at a plaza round an octagonal bandstand with a slate roof and a lit lantern, a clipped hedge with a gate between stone piers, an oval pond with edge rocks, seven park lamps (baked lights), six benches, flower beds, a litter bin, ten trees screening the town's back walls, the FOUNDERS' GREEN sign and a light-probe grid.

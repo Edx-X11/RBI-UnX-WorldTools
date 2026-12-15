@@ -13,7 +13,8 @@
 //   Parked Cars                     six low-poly cars along both kerbs of the waterfront road
 //   DJ Tower and Rooftop            the tower on the DJ island and its covered pavilion and glass-railed terrace
 //   Spawn Pier House                the arrival foyer as a brick and timber harbour house on piles, with a boardwalk to the lobby
-//   Quay and Promenade              quay wall, promenade with railing, lamps and trees, the road and its kerbs, to the tunnels
+//   Quay and Promenade              granite quay wall with copestones, rings, bollards and ladders; flagstone pavements, kerbs,
+//                                   the road; railing; streetlights on both sides; trees, benches; the town's streets
 //   Quay Steps                      a stone flight along the quay beside each suite, with a jetty, handrail, lamps, life ring
 //   Coastline                       the ledged left headland, the right headland, the northern shore, boulders, skerries, sea stacks, foam
 //   Lighthouse Island               the island, the banded lighthouse with turning beams, the keeper's cottage
@@ -299,94 +300,7 @@ namespace RBI.Harborlight
 
         // ------------------------------------------------------------ quay and promenade
 
-        [MenuItem(Menu + "Quay and Promenade", false, 22)]
-        public static void Promenade()
-        {
-            var part = Part("Quay and Promenade");
-            // Submeshes: 0 quay stone, 1 paving, 2 asphalt, 3 kerbs, 4 road paint, 5 railing metal, 6 ground.
-            var b = new B.Builder(7);
-            float rx = TunnelEnd, ry = TunnelPortalX;
-            // The quay wall along the harbour (its ends go into the headlands), with overhanging copestones.
-            b.Box(0, new Vector3(0, (QuayTop - 2.5f) * 0.5f, QuayZ + 0.5f), new Vector3(2f * QuayWallX, QuayTop + 2.5f, 1.0f), true);
-            b.Box(0, new Vector3(0, (QuayTop + LandY) * 0.5f, (QuayZ - 0.08f + SidewalkZ0 + 0.1f) * 0.5f), new Vector3(2f * QuayWallX, LandY - QuayTop, SidewalkZ0 + 0.18f - QuayZ));
-            // Fill under the promenade and the town, so nothing shows the void.
-            b.Box(6, new Vector3(0, (QuayTop - 0.1f - 2.5f) * 0.5f, (QuayZ + 1.0f + LandZ1) * 0.5f), new Vector3(2f * ry, QuayTop - 0.1f + 2.5f, LandZ1 - QuayZ - 1.0f));
-            // Promenade pavement, kerbs, the asphalt, the town-side pavement, and ground behind the town.
-            b.Box(1, new Vector3(0, LandY - 0.08f, (SidewalkZ0 + PromenadeZ1) * 0.5f), new Vector3(2f * rx, 0.16f, PromenadeZ1 - SidewalkZ0));
-            b.Box(2, new Vector3(0, RoadTop - 0.07f, (PromenadeZ1 + RoadZ1) * 0.5f), new Vector3(2f * rx, 0.14f, RoadZ1 - PromenadeZ1));
-            foreach (float z in new[] { PromenadeZ1, RoadZ1 + 0.1f }) b.Box(3, new Vector3(0, CurbTop - 0.1f, z), new Vector3(2f * rx, 0.2f, 0.24f));
-            b.Box(1, new Vector3(0, LandY - 0.08f, (RoadZ1 + 0.2f + FarPavementZ1) * 0.5f), new Vector3(2f * rx, 0.16f, FarPavementZ1 - RoadZ1 - 0.2f));
-            b.Box(6, new Vector3(0, LandY - 0.15f, (FarPavementZ1 + LandZ1) * 0.5f), new Vector3(2f * TownX, 0.3f, LandZ1 - FarPavementZ1));
-            // Yellow centre dashes, white edge lines.
-            float mid = (PromenadeZ1 + RoadZ1) * 0.5f;
-            for (float x = -rx + 1f; x < rx - 3f; x += 4.5f) b.Quad(4, new Vector3(x + 1.2f, RoadTop + 0.005f, mid), new Vector3(1.2f, 0, 0), new Vector3(0, 0, 0.07f), Vector3.up);
-            foreach (float z in new[] { PromenadeZ1 + 0.45f, RoadZ1 - 0.45f })
-                b.Quad(5, new Vector3(0, RoadTop + 0.005f, z), new Vector3(rx, 0, 0), new Vector3(0, 0, 0.05f), Vector3.up);
-            // The railing along the quay edge (z 12), with gaps at the top of each stair.
-            const float railZ = 12.0f;
-            var gaps = new List<Vector2>();
-            foreach (float sx in StepsX) gaps.Add(new Vector2(sx - 0.66f, sx + 0.66f));
-            gaps.Add(new Vector2(ry, ry));
-            float segStart = -ry;
-            foreach (Vector2 g in gaps)
-            {
-                float a = segStart, e = g.x;
-                if (e - a > 0.5f)
-                {
-                    b.Beam(5, new Vector3(a, 2.5f, railZ), new Vector3(e, 2.5f, railZ), 0.06f);
-                    b.Beam(5, new Vector3(a, 2.1f, railZ), new Vector3(e, 2.1f, railZ), 0.04f);
-                    for (float x = a; x <= e + 0.01f; x += Mathf.Max(1f, (e - a) / Mathf.Max(1, Mathf.Round((e - a) / 3.2f))))
-                        b.Beam(5, new Vector3(x, LandY, railZ), new Vector3(x, 2.55f, railZ), 0.07f);
-                }
-                segStart = g.y;
-            }
-            var mats = new[]
-            {
-                Aged("Quay Stone", Stone, 0.6f), Plain("Paving", Paving, 0.2f), Plain("Asphalt", Asphalt, 0.35f), Plain("Kerb", SlateLight, 0.2f),
-                Plain("Road Paint Yellow", new Color(0.9f, 0.75f, 0.2f), 0.3f), Plain("Railing Iron", Charcoal, 0.4f, 0.6f), Plain("Ground", new Color(0.16f, 0.17f, 0.15f), 0.1f),
-            };
-            Emit(part.transform, "Quay and Road", b, "HL Promenade", mats, true);
-
-            // Lamps every 11 m along the promenade (z 13), trees between them (z 13.5) along the town's front.
-            var lights = B.Child(part.transform, "Streetlights", Vector3.zero);
-            var lb = new B.Builder(2);
-            var lampHeads = new List<Vector3>();
-            for (float x = 7.1f - 11f * 11; x < ry - 4f; x += 11f)
-            {
-                if (x < -ry + 4f || Mathf.Abs(x - BridgeX) < 4f) continue;
-                Vector3 foot = new Vector3(x, LandY, 13.05f);
-                lb.Cyl(0, foot + Vector3.up * 0.25f, Vector3.up, 0.16f, 0.25f, 10);
-                lb.Cyl(0, foot + Vector3.up * 2.6f, Vector3.up, 0.07f, 2.4f, 10, false);
-                lb.Beam(0, foot + new Vector3(0, 4.9f, 0), foot + new Vector3(0, 5.1f, -1.1f), 0.08f);
-                Vector3 head = foot + new Vector3(0, 5f, -1.15f);
-                lb.Box(0, head + Vector3.up * 0.08f, new Vector3(0.5f, 0.12f, 0.35f));
-                lb.Quad(1, head, new Vector3(0.22f, 0, 0), new Vector3(0, 0, 0.15f), Vector3.down);
-                lampHeads.Add(head);
-            }
-            Emit(lights.transform, "Posts", lb, "HL Streetlights", new[] { Plain("Lamp Post", Charcoal, 0.4f, 0.5f), Glow("Streetlight 2700K", new Color(1f, 0.78f, 0.52f), 2.4f) }, false);
-            foreach (Vector3 h in lampHeads)
-            {
-                if (Mathf.Abs(h.x) > 92f) continue;                          // baked lights along the town's front only
-                var lg = B.Child(lights.transform, "Lamp Light", h - Vector3.up * 0.2f);
-                var l = lg.AddComponent<Light>();
-                l.type = LightType.Point; l.color = new Color(1f, 0.78f, 0.52f); l.range = 9f; l.intensity = 1.4f;
-                l.lightmapBakeType = LightmapBakeType.Baked; l.shadows = LightShadows.Soft;
-            }
-            var trees = B.Child(part.transform, "Trees", Vector3.zero);
-            var tb = new B.Builder(2);
-            int seed = 11;
-            for (float x = 5.5f - 11f * 8; x <= 90f; x += 11f)
-            {
-                Vector3 foot = new Vector3(x, LandY, 13.5f);
-                tb.Cyl(0, foot + Vector3.up * 1.4f, Vector3.up, 0.16f, 1.4f, 8, false);
-                Rock(tb, 1, -1, foot + Vector3.up * 2.4f, new Vector3(1.6f, 2.3f, 1.6f), seed++, 8, 0.55f, true);
-                Rock(tb, 1, -1, foot + new Vector3(0.6f, 2.9f, 0.3f), new Vector3(1.1f, 1.6f, 1.1f), seed++, 7, 0.55f, true);
-            }
-            Emit(trees.transform, "Promenade Trees", tb, "HL Promenade Trees", new[] { Plain("Bark", Bark, 0.1f), Plain("Leaves", LeafGreen, 0.15f) }, false);
-            Done(part, "Quay and Promenade: the quay wall with its copestones, the promenade pavement with the railing, lamps every 11 m and " +
-                       "trees, kerbs, a two-lane road with yellow centre dashes, the town-side pavement, all running to the road tunnels at x ±" +
-                       TunnelPortalX + " and on into them. Walkable.");
-        }
+        // Quay and Promenade lives in RBIHarborlightWaterfront.cs.
 
         // ------------------------------------------------------------ quay steps
 
