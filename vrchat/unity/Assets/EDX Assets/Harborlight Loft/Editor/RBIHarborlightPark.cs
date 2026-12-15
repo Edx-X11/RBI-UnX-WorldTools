@@ -49,7 +49,7 @@ namespace RBI.Harborlight
             return h;
         }
 
-        sealed class PkMats { public Material grass, hedge, gravel, pond, iron, bulb, bench, stone, slate, flower, planter, rock, signWood; }
+        sealed class PkMats { public Material grass, rise, hedge, gravel, edge, paving, rim, pond, iron, bulb, bench, stone, slate, flower, warmFlower, planter, rock, signWood, brick, trim, glow, awning, chalk; }
 
         static PkMats ParkMaterials()
         {
@@ -57,14 +57,26 @@ namespace RBI.Harborlight
             LoftMats lm = LoftMaterials();
             var m = new PkMats
             {
-                grass = hm.grass, pond = hm.sea, iron = hm.castIron, bulb = hm.glow, stone = hm.quayStone, rock = hm.rock, slate = lm.slateCap,
+                pond = hm.sea,
+                grass = Std("Mat_Park_Lawn", new Color(0.15f, 0.24f, 0.12f), 0.08f, 0f, null),
+                rise = Std("Mat_Park_LawnRise", new Color(0.20f, 0.29f, 0.15f), 0.08f, 0f, null),
+                edge = Std("Mat_Park_PathEdging", new Color(0.12f, 0.11f, 0.10f), 0.1f, 0f, null),
+                paving = TexMat("Mat_Park_Paving", FlagstoneTex("Tex_Park_Paving", new Color(0.56f, 0.53f, 0.47f), 3, 141), 1f / 1.2f, 1f / 1.2f, 0.15f),
+                rim = Std("Mat_Park_PondRim", new Color(0.62f, 0.60f, 0.55f), 0.15f, 0f, null),
+                warmFlower = Std("Mat_Park_FlowersWarm", new Color(0.86f, 0.42f, 0.18f), 0.2f, 0f, null),
+                brick = TexMat("Mat_Cafe_Brick", BrickTex("Tex_PierHouse_Brick"), 1f / 1.2f, 1f / 0.6f, 0.1f),
+                trim = Std("Mat_Cafe_WalnutTrim", new Color(0.24f, 0.15f, 0.09f), 0.4f, 0f, null),
+                glow = Std("Mat_Cafe_WindowGlow", new Color(1f, 0.82f, 0.56f), 0.6f, 0f, null),
+                awning = TexMat("Mat_Cafe_AwningStripes", AwningTex(), 0.5f, 1f, 0.2f),
+                chalk = Std("Mat_Cafe_Chalkboard", new Color(0.09f, 0.10f, 0.10f), 0.2f, 0f, null), iron = hm.castIron, bulb = hm.glow, stone = hm.quayStone, rock = hm.rock, slate = lm.slateCap,
                 hedge = Std("Mat_Park_Hedge", new Color(0.16f, 0.21f, 0.15f), 0.08f, 0f, null),
-                gravel = Std("Mat_Park_GravelPale", new Color(0.46f, 0.43f, 0.39f), 0.05f, 0f, null),
+                gravel = Std("Mat_Park_GravelCream", new Color(0.62f, 0.57f, 0.48f), 0.05f, 0f, null),
                 bench = Std("Mat_Park_BenchWood", new Color(0.36f, 0.24f, 0.15f), 0.3f, 0f, null),
                 flower = Std("Mat_Park_FlowerMix", new Color(0.62f, 0.30f, 0.38f), 0.2f, 0f, null),
                 planter = Std("Mat_Park_Planter", new Color(0.24f, 0.23f, 0.22f), 0.2f, 0f, null),
                 signWood = Std("Mat_Park_SignWood", new Color(0.18f, 0.11f, 0.07f), 0.4f, 0f, null),
             };
+            Emissive(m.glow, new Color(1.9f, 1.25f, 0.66f), null);
             return m;
         }
 
@@ -75,14 +87,15 @@ namespace RBI.Harborlight
             PkMats m = ParkMaterials();
             PkGround(part, m); PkPathsAndPlaza(part, m); PkHedge(part, m); PkPond(part, m); PkBandstand(part, m);
             PkLamps(part, m); PkBenches(part, m); PkDetails(part, m); PkTrees(part); PkSign(part, m); PkProbes(part);
+            PkPolish(part, m); PkCafe(part, m);
             Done(part.gameObject, "Founders' Green: the park behind the town-side pavement, as in the original world. A lawn with three gentle " +
                                   "rises, three gravel paths meeting at a plaza round the bandstand, the hedge with its gate, the pond, lamps, benches, " +
-                                  "flower beds, trees and the sign. The lamps are baked lights: bake the lighting to see their pools.");
+                                  "flower beds, trees, the sign and the HARBORLIGHT ESPRESSO café at the back. The lamps are baked lights: bake the lighting to see their pools.");
         }
 
         static void PkGround(Transform root, PkMats m)
         {
-            var g = new Multi(); MeshBuilder b = g.Use(m.grass);
+            var g = new Multi(); MeshBuilder b = g.mb;
             const float st = 3.0f;
             int nx = Mathf.CeilToInt((PkX1 - PkX0) / st), nz = Mathf.CeilToInt((PkZ1 - PkZ0) / st);
             var idx = new int[nx + 1, nz + 1];
@@ -93,7 +106,13 @@ namespace RBI.Harborlight
                     Vector3 n = new Vector3(PkH(x - e, z) - PkH(x + e, z), 2f * e, PkH(x, z - e) - PkH(x, z + e)).normalized;
                     idx[i, j] = b.Vert(new Vector3(x, PkH(x, z), z), n, new Vector2(x, z) * 0.25f);
                 }
-            for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) b.Quad(idx[i, j], idx[i, j + 1], idx[i + 1, j + 1], idx[i + 1, j]);
+            for (int i = 0; i < nx; i++)
+                for (int j = 0; j < nz; j++)
+                {
+                    float avg = (b.v[idx[i, j]].y + b.v[idx[i, j + 1]].y + b.v[idx[i + 1, j + 1]].y + b.v[idx[i + 1, j]].y) * 0.25f - PkY;
+                    g.Use(avg > 0.18f ? m.rise : m.grass);
+                    b.Quad(idx[i, j], idx[i, j + 1], idx[i + 1, j + 1], idx[i + 1, j]);
+                }
             GameObject go = EmitNear(g, root, "HL_Park_Ground", true);
             go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
         }
@@ -115,6 +134,7 @@ namespace RBI.Harborlight
                     pl = a; pr = bb;
                 }
             }
+            g.Use(m.paving);
             const int seg = 20; float yc = PkH(PkC.x, PkC.z) + 0.04f;
             int c0 = b.Vert(new Vector3(PkC.x, yc, PkC.z), Vector3.up, Vector2.zero), prev = -1;
             for (int i = 0; i <= seg; i++)
@@ -128,20 +148,20 @@ namespace RBI.Harborlight
         static void PkHedge(Transform root, PkMats m)
         {
             var g = new Multi();
-            float gx0 = 77.35f, gx1 = 79.85f, y0 = PkY - 0.05f, hh = 0.85f;
+            float gx0 = 77.35f, gx1 = 79.85f, y0 = PkY - 0.05f, hh = 1.02f;
             foreach (var seg in new[] { new Vector2(PkX0 + 0.1f, gx0), new Vector2(gx1, PkX1 - 0.1f) })
             {
                 int n = Mathf.Max(1, Mathf.RoundToInt((seg.y - seg.x) / 12f)); float w = (seg.y - seg.x) / n;
                 for (int i = 0; i < n; i++)
                 {
-                    float x0 = seg.x + i * w, x1 = x0 + w - 0.06f, h = hh + 0.08f * Mathf.Sin(i * 2.3f + seg.x);
+                    float x0 = seg.x + i * w, x1 = x0 + w - 0.06f, h = hh + 0.06f * Mathf.Sin(i * 2.3f + seg.x);
                     g.Use(m.hedge).Box(new Vector3((x0 + x1) * 0.5f, y0 + h * 0.5f, (PkHedgeZ0 + PkHedgeZ1) * 0.5f), new Vector3(x1 - x0, h, PkHedgeZ1 - PkHedgeZ0));
                 }
             }
             foreach (float x in new[] { gx0 - 0.2f, gx1 + 0.2f })
             {
-                g.Use(m.stone).Box(new Vector3(x, y0 + 0.6f, (PkHedgeZ0 + PkHedgeZ1) * 0.5f), new Vector3(0.38f, 1.2f, 0.38f));
-                g.Use(m.stone).Box(new Vector3(x, y0 + 1.24f, (PkHedgeZ0 + PkHedgeZ1) * 0.5f), new Vector3(0.46f, 0.08f, 0.46f));
+                g.Use(m.stone).Box(new Vector3(x, y0 + 0.7f, (PkHedgeZ0 + PkHedgeZ1) * 0.5f), new Vector3(0.38f, 1.4f, 0.38f));
+                g.Use(m.stone).Box(new Vector3(x, y0 + 1.44f, (PkHedgeZ0 + PkHedgeZ1) * 0.5f), new Vector3(0.46f, 0.08f, 0.46f));
             }
             GameObject go = EmitNear(g, root, "HL_Park_Hedge", true);
             go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
@@ -305,7 +325,10 @@ namespace RBI.Harborlight
             };
             var tb = new B.Builder(2);
             int seed = 301;
-            foreach (Vector3 s in spots)
+            var all = new List<Vector3>();
+            foreach (Vector3 s in spots) all.Add(new Vector3(s.x, s.y, 1.2f + (s.z - 0.82f) / 0.43f * 0.4f));
+            all.AddRange(PkMoreTrees);
+            foreach (Vector3 s in all)
             {
                 Vector3 foot = new Vector3(s.x, PkH(s.x, s.y) - 0.05f, s.y); float k = s.z;
                 tb.Cyl(0, foot + Vector3.up * 1.4f * k, Vector3.up, 0.16f * k, 1.4f * k, 8, false);

@@ -1,6 +1,11 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.6 (2026-12-15)
+
+- Founders' Green gets the original world's last park polish: the HARBORLIGHT ESPRESSO café at the back of the park (brick, a slate roof and chimney, a glowing shopfront and door under a striped awning, the sign with a glowing cup, a terrace with tables, chairs, a chalkboard and planters, a door lamp and a terrace light), a café path, dark edging along every path and round the paved plaza, a stone rim round the pond, fourteen more trees, four more benches, three more lamps, warm flower beds, a greener lawn and a taller hedge.
+- The road's centre dashes are yellow, as in the original.
+
 ## 1.0.5 (2026-12-15)
 
 - New: Harborlight Central (Station). The elevated railway station on the viaduct's town end, as in the original world: two 38 m platforms with edge coping, parapets and corbels; a slate trainshed on twelve steel columns with a glazed ridge and pendant lamps; and the brick station building on a stone hall, with warm windows, a glowing street entrance, the HARBORLIGHT CENTRAL sign and a clock. The bridge's portal stands as the archway at the end of the platforms.

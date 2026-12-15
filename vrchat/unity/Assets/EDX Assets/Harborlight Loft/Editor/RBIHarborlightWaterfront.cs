@@ -3,7 +3,7 @@
 // Rebuilt to the original world's waterfront layout (its sizes and positions read from the world's scene; the base harbour
 // asset it used is not included): a coursed granite quay wall the full width of the harbour with separate copestones, a weed
 // band at the waterline, mooring rings, bollards and steel ladders; flagstone pavements, granite kerbs, the asphalt road with
-// its centre dashes; the railing; the 48 two-sided streetlights at their original spots; the original 18 promenade trees and
+// its yellow centre dashes; the railing; the 48 two-sided streetlights at their original spots; the original 18 promenade trees and
 // four benches; and the town's streets (pavement round every block, asphalt between). Every texture is generated.
 #if UNITY_EDITOR
 using System.Collections.Generic;
@@ -57,7 +57,7 @@ namespace RBI.Harborlight
                 cityFlags = TexMat("Mat_HL_CityPaving", FlagstoneTex("Tex_HL_CityPaving", new Color(0.36f, 0.35f, 0.34f), 3, 95), 1f / 1.35f, 1f / 1.35f, 0.15f),
                 kerb = TexMat("Mat_HL_GraniteKerb", StoneSpeckleTex("Tex_HL_GraniteKerb", new Color(0.46f, 0.45f, 0.44f), 97), 1f / 1.0f, 1f / 1.0f, 0.25f),
                 asphalt = TexMat("Mat_HL_Asphalt", AsphaltTex(), 1f / 4f, 1f / 4f, 0.22f),
-                paint = Std("Mat_HL_RoadPaint", new Color(0.82f, 0.80f, 0.72f), 0.3f, 0f, null),
+                paint = Std("Mat_HL_RoadPaintYellow", new Color(0.86f, 0.68f, 0.20f), 0.3f, 0f, null),
                 iron = hm.castIron, glow = Std("Mat_HL_Streetlight2700K", new Color(1f, 0.86f, 0.66f), 0.6f, 0f, null),
                 ground = Std("Mat_HL_FillGround", new Color(0.16f, 0.17f, 0.15f), 0.1f, 0f, null),
                 bench = Std("Mat_HL_BenchTimber", new Color(0.36f, 0.24f, 0.15f), 0.3f, 0f, null),
