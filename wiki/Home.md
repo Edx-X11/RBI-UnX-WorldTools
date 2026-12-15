@@ -4,6 +4,7 @@ Unity packages for VRChat worlds by Maddie/Matta (E_DX), made for the **Rainy To
 
 - **[UnX Room](UnX-Room):** CRT screens for the video player, screen glow and a projector beam, a lava lamp, a fish tank, segment clocks, a boombox, rainy window glass, Y2K plastic, blinds, holo panels and the night-room lighting set-up.
 - **[UnX City](UnX-City):** the city outside the window: a tower stacker, sagging cables and fairy lights, a cut-out skyline, a neon river, a viaduct train on the server clock, the roof beacon, flickering signs and an A/B/C view switcher.
+- **[UnX OS](UnX-OS):** a computer that runs inside VRChat: an E_DX Rose desktop, eight original screensavers, and apps (Notes, Photos, Music, Weather, Clock, Sticky Notes and games) that also stand in the world as panels.
 
 ## Install
 

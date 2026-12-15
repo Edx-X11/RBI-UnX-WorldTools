@@ -19,6 +19,11 @@
       "name": "com.edx-x11.unxcity",
       "folder": "UnX City",
       "unitypackage": "RBI-UnX-City.unitypackage"
+    },
+    {
+      "name": "com.edx-x11.unxos",
+      "folder": "UnX OS",
+      "unitypackage": "RBI-UnX-OS.unitypackage"
     }
   ]
 }

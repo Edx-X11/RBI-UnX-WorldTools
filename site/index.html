@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RBI UnX WorldTools: retro rooms and rainy cities for VRChat worlds</title>
-<meta name="description" content="Unity packages for VRChat worlds by E_DX: CRT TVs that show your video player, lava lamps, fish tanks, segment clocks, a boombox everyone hears in step, rainy window glass, and the city outside: tower blocks, fairy lights, a neon river and a viaduct train. Made for the Rainy Tower flat.">
+<meta name="description" content="Unity packages for VRChat worlds by E_DX: CRT TVs that show your video player, lava lamps, fish tanks, segment clocks, a boombox everyone hears in step, rainy window glass, the city outside (tower blocks, fairy lights, a neon river, a viaduct train) and a computer that runs inside VRChat. Made for the Rainy Tower flat.">
 <meta name="theme-color" content="#0f080c" media="(prefers-color-scheme: dark)">
 <meta name="theme-color" content="#efe2e5" media="(prefers-color-scheme: light)">
 <script>try{var t=localStorage.getItem('edx-theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
@@ -54,6 +54,7 @@
   <nav aria-label="Site">
     <a href="#room">The room</a>
     <a href="#city">The city</a>
+    <a href="#os">The computer</a>
     <a class="wide" href="#install">Install</a>
     <a href="https://github.com/Edx-X11/RBI-UnX-WorldTools/wiki">Guide</a>
     <a href="https://github.com/Edx-X11/RBI-UnX-WorldTools">GitHub</a>
@@ -144,14 +145,28 @@
   </div>
 </section>
 
+<section class="block" id="os" aria-labelledby="os-title">
+  <h2 id="os-title">RBI UnX OS</h2>
+  <p class="intro">A computer that runs inside VRChat. It boots to an E_DX Rose desktop, everyone sees the same screen, and every app can also stand in the room on its own.</p>
+  <div class="cards">
+    <div class="card eco prop" style="--c:#e7a3ad"><h3>Start-up and desktop</h3><p>A rose opens as it boots, then a desktop of apps with a taskbar clock. Open an app in a window, or pop it out to float beside the monitor.</p></div>
+    <div class="card eco prop" style="--c:#e0408f"><h3>Eight screensavers</h3><p>Window Rain, Neon Tunnel, Wax Drift, Petal Storm, Pipe Dream, RBI Bounce, Tower Lights and Night Ribbons. All original, all drawn by one shader, never the same one twice in a row.</p></div>
+    <div class="card eco prop" style="--c:#f2c46a"><h3>Notes, Photos, Music</h3><p>Pages you write in the editor, a photo slideshow everyone watches together, and a remote for the UnX Room boombox.</p></div>
+    <div class="card eco prop" style="--c:#3fa6a0"><h3>Weather and Clock</h3><p>What the sky outside is doing and the time, read from RBI Atmos, so the computer agrees with the window.</p></div>
+    <div class="card eco prop" style="--c:#f29a3a"><h3>Sticky Notes</h3><p>Visitors leave notes on a board in four paper colours. Each player's notes are saved with them and go back up when they visit again.</p></div>
+    <div class="card eco prop" style="--c:#b9a0f0"><h3>Games</h3><p>Noughts &amp; Crosses for two, synced for the room, and a Daily Guess: the same number for everyone all day.</p></div>
+    <div class="card eco prop" style="--c:#bfe5e2"><h3>Apps as panels</h3><p>Put any app in the world on its own: a pinboard, a photo frame on the shelf, a remote by the bed, a wall clock. Framed in Y2K plastic, holo glass or a CRT bezel, and showing the same thing as the computer.</p></div>
+  </div>
+</section>
+
 <section class="block" id="install" aria-labelledby="install-title">
   <h2 id="install-title">Install</h2>
   <ol class="steps">
     <li><strong>Add the listing to VCC:</strong> press <em>Add to VRChat Creator Companion</em> above, or in VCC go to Settings, Packages, Add Repository and paste <code>https://unx.etworks.xyz/vpm.json</code>. It also carries the RBI packages UnX builds on.</li>
-    <li><strong>Add RBI UnX Room and/or RBI UnX City to your world project</strong> in VCC. Room brings RBI Atmos and E_DX Udon Core with it; City needs only the VRChat SDK.</li>
-    <li><strong>Open Unity, then EDX Assets &gt; RBI Hub.</strong> The UnX Room and UnX City pages have a button for every tool, and the Start page checks your set-up.</li>
+    <li><strong>Add RBI UnX Room, RBI UnX City and/or RBI UnX OS to your world project</strong> in VCC. Room and OS bring RBI Atmos and E_DX Udon Core with them; City needs only the VRChat SDK.</li>
+    <li><strong>Open Unity, then EDX Assets &gt; RBI Hub.</strong> The UnX Room, UnX City and UnX OS pages have a button for every tool, and the Start page checks your set-up.</li>
   </ol>
-  <p class="note">Prefer Unity's importer? <a href="vrchat/RBI-UnX-Room.unitypackage">RBI-UnX-Room.unitypackage</a> (needs E_DX Udon Core and RBI Atmos from <a href="https://seeds.etworks.xyz/">seeds.etworks.xyz</a>) and <a href="vrchat/RBI-UnX-City.unitypackage">RBI-UnX-City.unitypackage</a>. Needs the VRChat Worlds SDK 3.10.4 or newer.</p>
+  <p class="note">Prefer Unity's importer? <a href="vrchat/RBI-UnX-Room.unitypackage">RBI-UnX-Room.unitypackage</a> (needs E_DX Udon Core and RBI Atmos from <a href="https://seeds.etworks.xyz/">seeds.etworks.xyz</a>) <a href="vrchat/RBI-UnX-City.unitypackage">RBI-UnX-City.unitypackage</a> and <a href="vrchat/RBI-UnX-OS.unitypackage">RBI-UnX-OS.unitypackage</a> (needs UnX Room too). Needs the VRChat Worlds SDK 3.10.4 or newer.</p>
 </section>
 </main>
 
