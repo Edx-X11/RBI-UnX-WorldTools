@@ -1,6 +1,14 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.3 (2026-12-15)
+
+- New: Founders' Green. The park behind the town-side pavement, as in the original world: a lawn with three gentle rises, three gravel paths meeting at a plaza round an octagonal bandstand with a slate roof and a lit lantern, a clipped hedge with a gate between stone piers, an oval pond with edge rocks, seven park lamps (baked lights), six benches, flower beds, a litter bin, ten trees screening the town's back walls, the FOUNDERS' GREEN sign and a light-probe grid.
+- New: Relay Station and Power Line. On the map-left headland, as in the original world: a 30 m red-and-cream lattice mast with a dish and two whips, a concrete hut with an amber window and the RBI RELAY 01 sign, and a red beacon that pulses every 3 s (an Animator; no Udon); nine wooden poles with sagging cables down the headland, across the road and the park's edge to the town. Both find their ground on the built coast and hills.
+- New: RBIndustries HQ Tower. The tallest building in the town, at (29, 75.5) facing the loft, as in the original world: a stone base, a stepped upper block and a crown, about two-thirds of its windows lit, a bright lobby band, the RBINDUSTRIES sign on a steel frame, a lit roundel and a mast with a warm beacon. The sign is glowing text; the original's banner artwork is not included.
+- New: Woods. As in the original world: treelines of flat silhouette trees along the crests seen from the rooftop and the lobby, and clumps of low-poly trees on the headlands' near slopes, weighted to hollows and kept off the shore, the road, the lighthouse, the relay station and the DJ island. One material, three meshes, about 6,000 triangles; they stand on the built coast and hills.
+- New: Parked Cars. Six low-poly cars (a saloon, a hatchback, a van and a taxi) along both kerbs of the waterfront road, as in the original world, with glowing head and tail lights and the taxi's amber roof sign.
+
 ## 1.0.2 (2026-12-15)
 
 - New: Loft Pavilions. The lobby, the Media Lounge and the Bedroom at the original world's sizes, each with its big front window, clad as the original: a slate plinth, walnut board siding, slate corner posts and window reveals, a slate parapet with a cap, walnut eaves with a warm strip light, and a roof membrane. The floors are walkable; rooms and furniture come later.
