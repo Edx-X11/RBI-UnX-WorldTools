@@ -257,8 +257,32 @@ namespace RBI.Harborlight
             GameObject g = sea.Emit(part.transform, "HL_Sea", false);
             var r = g.GetComponent<MeshRenderer>();
             r.shadowCastingMode = ShadowCastingMode.Off; r.lightProbeUsage = LightProbeUsage.Off; r.reflectionProbeUsage = ReflectionProbeUsage.BlendProbes;
+            // The far water: a ring from the sea's outline (corners included, so nothing overlaps) out to 1.5 km, so the world's
+            // edge never shows; the fog takes it into the sky. As the original world's FarWater_Ring did.
+            {
+                const float X0 = -220f, X1 = 220f, Z0 = -260f, Z1 = 12f, Rout = 1500f;
+                Vector3 c = new Vector3((X0 + X1) * 0.5f, WaterY, (Z0 + Z1) * 0.5f);
+                var angs = new List<float>();
+                for (int i = 0; i < 96; i++) angs.Add(i * 360f / 96f);
+                foreach (Vector2 cc in new[] { new Vector2(X0, Z0), new Vector2(X1, Z0), new Vector2(X1, Z1), new Vector2(X0, Z1) })
+                    angs.Add((Mathf.Atan2(cc.x - c.x, cc.y - c.z) * Mathf.Rad2Deg + 360f) % 360f);
+                angs.Sort();
+                var far = new Multi(); MeshBuilder fb = far.Use(Std("Mat_Harbour_FarWater", new Color(0.12f, 0.16f, 0.22f), 0.7f, 0f, null));
+                float ex = (X1 - X0) * 0.5f, ez = (Z1 - Z0) * 0.5f;
+                var inner = new List<int>(); var outer = new List<int>();
+                foreach (float a in angs)
+                {
+                    Vector3 d = new Vector3(Mathf.Sin(a * Mathf.Deg2Rad), 0f, Mathf.Cos(a * Mathf.Deg2Rad));
+                    float tx = Mathf.Abs(d.x) > 1e-5f ? ex / Mathf.Abs(d.x) : 1e9f, tz = Mathf.Abs(d.z) > 1e-5f ? ez / Mathf.Abs(d.z) : 1e9f;
+                    Vector3 pi = c + d * Mathf.Min(tx, tz), po = c + d * Rout;
+                    inner.Add(fb.Vert(pi, Vector3.up, new Vector2(pi.x, pi.z) * 0.01f)); outer.Add(fb.Vert(po, Vector3.up, new Vector2(po.x, po.z) * 0.01f));
+                }
+                for (int i = 0; i < angs.Count; i++) { int j = (i + 1) % angs.Count; fb.Quad(inner[i], outer[i], outer[j], inner[j]); }
+                GameObject fg = EmitFar(far, part.transform, "HL_FarWater");
+                if (fg != null) fg.GetComponent<MeshRenderer>().lightProbeUsage = LightProbeUsage.Off;
+            }
             Done(part, "Harbour Water: one sea plane for the harbour and the open sea (x ±220, z -260 to 12) at y " + WaterY +
-                       ". Swap Mat_Harbour_Sea for your favourite water shader if you have one.");
+                       ", and the far water out to 1.5 km so the world's edge never shows. Swap Mat_Harbour_Sea for your favourite water shader if you have one.");
         }
 
         // ------------------------------------------------------------ pier
