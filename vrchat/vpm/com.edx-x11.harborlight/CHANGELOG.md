@@ -1,6 +1,17 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.12 (2026-12-15)
+
+- New: the loft's interiors, laid out as in the original world, each with its own button under Harborlight Loft > Interiors (or Build All Three):
+  - Lobby: a stone hearth with a walnut mantel and flickering embers, a rose sofa and sage armchair round a coffee table, a sage kitchen with an oak worktop, sink, mugs and a kettle, a table for two by the window, and an aquarium (an RBI UnX Room fish tank) between the doors.
+  - Media Lounge: a cinema wall with a VideoRBI Lounge player (when VideoRBI is in the project), a walnut credenza and floor speakers, a three-seat sofa, armchair and two beanbags, a walnut bar with stools and a bottle shelf, and a fish tank.
+  - Bedroom: a double bed, nightstands with lamps, posters, fairy lights, curtains, a gaming desk with an RBI CRT monitor and lava lamp, a segment clock and a bookcase.
+- Every seat, the sofas, stools and the bed are sittable (a VRC Station and a click), and every room has doors to the other two (Interiors > Connect the Doors wires them; Build All does it for you). Doors move only you; nothing is synced.
+- Generated textures for walnut, oak, woven fabrics, two rugs, three prints in the world's colours and book spines. Warm baked practicals, a mixed hearth light and TV bias light, a cool window fill, and a reflection probe and light probes in each room.
+- The props the original world bought (books, plushies, its sofa and armchair, the heart mirror) are left as labelled "Slot" markers, so you can drop your own in.
+- Build Harborlight Loft now builds the interiors too. Needs RBI UnX Room 1.0.2.
+
 ## 1.0.11 (2026-12-15)
 
 - Town Blocks: roof variety from the original world's polish pass. About half the blocks get a setback storey (some two), with lit windows; many get a stair or lift house; some get a water tank on four legs with a conical lid.
