@@ -91,34 +91,81 @@ namespace RBI.Harborlight
             var part = Part("Town Blocks").transform;
             Mats m = Materials();
             var town = new Multi();
-            MeshBuilder wall = town.Use(Plain("Town Render", new Color(0.13f, 0.12f, 0.13f), 0.15f));
-            int seed = 0;
+            Material render = Plain("Town Render", new Color(0.13f, 0.12f, 0.13f), 0.15f);
+            Material roofMat = Plain("Town Roof", new Color(0.09f, 0.09f, 0.1f), 0.1f);
+            Material tankMat = Plain("Town Water Tank", new Color(0.3f, 0.25f, 0.21f), 0.05f);
+            var tw = new Multi();
+            MeshBuilder twinkle = tw.Use(Glow("Town Window Twinkle", new Color(0.8f, 0.52f, 0.25f), 1.6f));
+            int seed = 0, setbacks = 0, houses = 0, tanks = 0;
             for (int i = 0; i + 1 < TownBlocks.Length; i += 2)
             {
                 Vector3 foot = TownBlocks[i], size = TownBlocks[i + 1];
-                wall = town.Use(Plain("Town Render", new Color(0.13f, 0.12f, 0.13f), 0.15f));
+                MeshBuilder wall = town.Use(render);
                 wall.Box(foot + Vector3.up * size.y * 0.5f, size);
-                // A parapet and a plant room or water tank on most roofs.
-                float top = foot.y + size.y;
-                MeshBuilder roof = town.Use(Plain("Town Roof", new Color(0.09f, 0.09f, 0.1f), 0.1f));
+                float top = foot.y + size.y, hx = size.x * 0.5f, hz = size.z * 0.5f;
+                MeshBuilder roof = town.Use(roofMat);
                 foreach (float s in new[] { -1f, 1f })
                 {
-                    roof.Box(new Vector3(foot.x, top + 0.35f, foot.z + s * (size.z * 0.5f - 0.1f)), new Vector3(size.x, 0.7f, 0.2f));
-                    roof.Box(new Vector3(foot.x + s * (size.x * 0.5f - 0.1f), top + 0.35f, foot.z), new Vector3(0.2f, 0.7f, size.z));
+                    roof.Box(new Vector3(foot.x, top + 0.35f, foot.z + s * (hz - 0.1f)), new Vector3(size.x, 0.7f, 0.2f));
+                    roof.Box(new Vector3(foot.x + s * (hx - 0.1f), top + 0.35f, foot.z), new Vector3(0.2f, 0.7f, size.z));
                 }
-                if (Hash(i, 3, 61) > 0.35f)
-                    roof.Box(new Vector3(foot.x + (Hash(i, 4, 61) - 0.5f) * size.x * 0.4f, top + 1.1f, foot.z + (Hash(i, 5, 61) - 0.5f) * size.z * 0.4f), new Vector3(2.2f, 2.2f, 1.8f));
-                // Windows on all four sides: floors every 3 m, bays every 1.8 m, about a third lit.
-                MeshBuilder win = town.Use(m.light);
-                Windows(win, foot, size, ref seed);
+                Windows(town.Use(m.light), twinkle, foot, size, ref seed);
+                if (hx < 1.5f || hz < 1.5f) continue;
+
+                // Roof variety, as in the original world's polish pass: setback storeys, stair and lift houses, water tanks on legs.
+                float sbx = 0f, sbz = 0f;
+                if (Hash(i, 11, 61) < 0.55f)
+                {
+                    float fx = 0.45f + 0.2f * Hash(i, 12, 61), fz = 0.45f + 0.2f * Hash(i, 13, 61), hh = 3f + 3f * Hash(i, 14, 61);
+                    sbx = hx * (1f - fx) * (Hash(i, 15, 61) < 0.5f ? -1f : 1f); sbz = hz * (1f - fz) * (Hash(i, 16, 61) < 0.5f ? -1f : 1f);
+                    Vector3 sFoot = new Vector3(foot.x + sbx, top, foot.z + sbz), sSize = new Vector3(2f * hx * fx, hh, 2f * hz * fz);
+                    town.Use(render).Box(sFoot + Vector3.up * hh * 0.5f, sSize);
+                    Windows(town.Use(m.light), twinkle, sFoot, sSize, ref seed);
+                    setbacks++;
+                    if (Hash(i, 17, 61) < 0.4f)
+                    {
+                        float h2 = 2f + 1.5f * Hash(i, 18, 61);
+                        town.Use(render).Box(new Vector3(foot.x + sbx * 1.15f, top + hh + h2 * 0.5f, foot.z + sbz * 1.15f), new Vector3(sSize.x * 0.55f, h2, sSize.z * 0.55f));
+                        setbacks++;
+                    }
+                }
+                if (Hash(i, 19, 61) < 0.6f)
+                {
+                    float px = -Mathf.Sign(sbx == 0f ? 1f : sbx) * hx * 0.55f, pz = -Mathf.Sign(sbz == 0f ? 1f : sbz) * hz * 0.5f;
+                    float bw = 1.6f + 0.8f * Hash(i, 20, 61), bh = 2.2f + 0.6f * Hash(i, 21, 61);
+                    if (bw < hx && bw < hz) { town.Use(roofMat).Box(new Vector3(foot.x + px, top + bh * 0.5f, foot.z + pz), new Vector3(bw, bh, bw * 0.8f)); houses++; }
+                }
+                if (Hash(i, 22, 61) < 0.4f && hx > 2.2f && hz > 2.2f)
+                {
+                    float px = foot.x + (sbx == 0f ? 1f : -Mathf.Sign(sbx)) * hx * 0.45f, pz = foot.z + (sbz == 0f ? -1f : Mathf.Sign(sbz)) * hz * 0.45f;
+                    MeshBuilder tk = town.Use(tankMat);
+                    foreach (float lx in new[] { -0.55f, 0.55f })
+                        foreach (float lz in new[] { -0.55f, 0.55f })
+                            tk.Box(new Vector3(px + lx, top + 0.6f, pz + lz), new Vector3(0.12f, 1.2f, 0.12f));
+                    tk.Push(Matrix4x4.Translate(new Vector3(px, top + 1.2f, pz)), () => tk.Cylinder(0.9f, 0.9f, 0f, 1.7f, 10, true));
+                    tk.Push(Matrix4x4.Translate(new Vector3(px, top + 2.9f, pz)), () => tk.Cylinder(0.95f, 0.1f, 0f, 0.45f, 10, false));
+                    tanks++;
+                }
             }
             GameObject g = EmitFar(town, part, "HL_Town_Blocks");
             if (g != null) g.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.On;
+
+            // A few windows switch on and off on a slow loop: one mesh and one Animator on its own material, no Udon.
+            if (twinkle.v.Count > 0)
+            {
+                GameObject t = EmitFar(tw, part, "HL_Town_WindowTwinkle");
+                if (t != null)
+                {
+                    t.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                    t.AddComponent<Animator>().runtimeAnimatorController = TwinkleController();
+                }
+            }
             Done(part.gameObject, "Town Blocks: " + (TownBlocks.Length / 2) + " blocks behind the promenade, laid out as in the original world, with " +
-                                  "parapets, roof plant and windows on every side, about a third of them lit.");
+                                  "parapets, " + setbacks + " setback storeys, " + houses + " stair and lift houses, " + tanks + " water tanks on legs, and windows " +
+                                  "on every side, about a third of them lit; a few switch on and off over a slow 40 s loop.");
         }
 
-        static void Windows(MeshBuilder b, Vector3 foot, Vector3 size, ref int seed)
+        static void Windows(MeshBuilder b, MeshBuilder twinkle, Vector3 foot, Vector3 size, ref int seed)
         {
             const float FloorH = 3f, Bay = 1.8f, W = 0.8f, H = 1.15f;
             float ground = Mathf.Max(foot.y, LandY);
@@ -134,13 +181,47 @@ namespace RBI.Harborlight
                     {
                         float t = (k - (bays - 1) * 0.5f) * Bay;
                         Vector3 p = new Vector3(c.x, y, c.z) + along * t;
-                        bool lit = Hash(seed++, 7, 77) < 0.34f;
-                        int s0 = b.v.Count;
+                        float roll = Hash(seed++, 7, 77);
+                        bool lit = roll < 0.34f, flick = roll >= 0.34f && roll < 0.39f;
+                        MeshBuilder to = flick ? twinkle : b;
+                        int s0 = to.v.Count;
                         Vector3 r = along * (W * 0.5f), u = Vector3.up * (H * 0.5f);
-                        b.Quad(b.Vert(p - r - u, n, Vector2.zero), b.Vert(p + r - u, n, Vector2.zero), b.Vert(p + r + u, n, Vector2.zero), b.Vert(p - r + u, n, Vector2.zero));
-                        Paint(b, s0, Cell(lit ? LWindowGlow : LBlack));
+                        to.Quad(to.Vert(p - r - u, n, Vector2.zero), to.Vert(p + r - u, n, Vector2.zero), to.Vert(p + r + u, n, Vector2.zero), to.Vert(p - r + u, n, Vector2.zero));
+                        if (!flick) Paint(to, s0, Cell(lit ? LWindowGlow : LBlack));
                     }
             }
+        }
+
+        /// The twinkle loop: the window glow fades between full and off at staggered times over 40 s.
+        static RuntimeAnimatorController TwinkleController()
+        {
+            string dir = Gen + "/Animations";
+            EnsureFolder(dir);
+            string cp = dir + "/HL_Town_WindowTwinkle.anim", ap = dir + "/HL_Town_WindowTwinkle.controller";
+            var clip = AssetDatabase.LoadAssetAtPath<AnimationClip>(cp);
+            if (clip == null) { clip = new AnimationClip { name = "HL_Town_WindowTwinkle" }; AssetDatabase.CreateAsset(clip, cp); }
+            clip.ClearCurves();
+            float[] t = { 0f, 9f, 10.5f, 22f, 23f, 31f, 32.5f, 40f }, a = { 1f, 1f, 0.05f, 0.05f, 1f, 1f, 0.35f, 1f };
+            Color on = new Color(0.8f * 1.6f, 0.52f * 1.6f, 0.25f * 1.6f, 1f);
+            string[] ch = { "r", "g", "b", "a" };
+            for (int c = 0; c < 4; c++)
+            {
+                var curve = new AnimationCurve();
+                for (int i = 0; i < t.Length; i++) curve.AddKey(new Keyframe(t[i], c == 3 ? 1f : on[c] * a[i]));
+                for (int i = 0; i < curve.length; i++) { AnimationUtility.SetKeyLeftTangentMode(curve, i, AnimationUtility.TangentMode.Linear); AnimationUtility.SetKeyRightTangentMode(curve, i, AnimationUtility.TangentMode.Linear); }
+                clip.SetCurve("", typeof(MeshRenderer), "material._Color." + ch[c], curve);
+            }
+            var settings = AnimationUtility.GetAnimationClipSettings(clip); settings.loopTime = true; AnimationUtility.SetAnimationClipSettings(clip, settings);
+            EditorUtility.SetDirty(clip);
+            var ctrl = AssetDatabase.LoadAssetAtPath<UnityEditor.Animations.AnimatorController>(ap) ?? UnityEditor.Animations.AnimatorController.CreateAnimatorControllerAtPath(ap);
+            var sm = ctrl.layers[0].stateMachine;
+            UnityEditor.Animations.AnimatorState state = null;
+            foreach (var cs in sm.states) if (cs.state.name == "Twinkle") state = cs.state;
+            if (state == null) state = sm.AddState("Twinkle");
+            state.motion = clip; sm.defaultState = state;
+            EditorUtility.SetDirty(ctrl);
+            AssetDatabase.SaveAssets();
+            return ctrl;
         }
 
         [MenuItem(Menu + "Dusk Light and Fog", false, 30)]

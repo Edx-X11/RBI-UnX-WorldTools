@@ -1,6 +1,12 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.11 (2026-12-15)
+
+- Town Blocks: roof variety from the original world's polish pass. About half the blocks get a setback storey (some two), with lit windows; many get a stair or lift house; some get a water tank on four legs with a conical lid.
+- Town Blocks: about one window in twenty switches on and off over a slow 40 s loop (one mesh and an Animator on its own material; no Udon).
+- Railway Bridge: a granite abutment where the steel deck meets the viaduct, so the girder rests on a bearing shelf instead of running into the side of the first pier. It has a wider footing at the waterline and two end pylons beside the track.
+
 ## 1.0.10 (2026-12-15)
 
 - Fixed: the pier deck, coping, piles, the quay steps and the bridge were inside out (the shared UnX City builder wound their faces backwards), so the sea showed through the deck. Needs UnX City 1.1.2. Rebuild Harbour Pier, Quay Steps and Railway Bridge, or Build Harborlight Loft.
