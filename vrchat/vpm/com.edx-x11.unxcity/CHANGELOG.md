@@ -4,7 +4,7 @@
 
 - New train: cab cars at both ends with raked windscreens, headlamps on the front, red tail lamps on the back and a lit destination panel; rounded roofs; separate lit windows with doors; a Rose band along the sides; bogies with round wheels, gangways between the cars, roof vents and a diamond pantograph that reaches the wire. One mesh per carriage.
 - Viaduct with Train, rebuilt after Harborlight Loft's railway: real brick arches with voussoir rings, parapets, coping and a string course; ballast, sleepers and rails; overhead wire masts with a contact wire and catenary; and a tunnel portal at each end. The train now comes out of one tunnel and goes into the other, instead of appearing on the deck.
-- New: Railway Bridge with Train. Two red steel cantilever towers with curved arms, a truss span between them, granite caissons and approach piers, lamps on the tower heads and tunnel portals at both ends. A train crosses every 160 s on the server clock.
+- New: Railway Bridge with Train. Two red steel cantilever towers with long arms that narrow towards their tips, a truss span between them, granite caissons and approach piers, lamps on the tower heads and tunnel portals at both ends. A train crosses every 160 s on the server clock.
 - The wire spark now flashes at the top of the pantograph (new Spark Offset setting).
 
 ## 1.0.1 (2026-12-15)
