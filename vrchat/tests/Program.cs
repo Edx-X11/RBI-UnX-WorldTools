@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using RBI.UnX;
+using RBI.UnXCity;
 
 internal static class Program
 {
@@ -14,6 +15,9 @@ internal static class Program
         Run("Lava lamp heat and wax", Lava);
         Run("Boombox: everyone in the same song at the same moment", Boombox);
         Run("Blinds and screen glow", BlindsAndGlow);
+        Run("City: buildings floor by floor", Buildings);
+        Run("City: cables, fairy lights and the skyline", Cables);
+        Run("City: the train, the beacon and the signs", Timetable);
         Console.WriteLine();
         Console.WriteLine(_failures == 0 ? $"All {_checks} checks passed." : $"{_failures} of {_checks} checks FAILED.");
         return _failures == 0 ? 0 : 1;
@@ -134,5 +138,115 @@ internal static class Program
         float up = RoomRules.GlowFollow(0, 1, 0.1f, 12f, 4f), down = 1 - RoomRules.GlowFollow(1, 0, 0.1f, 12f, 4f);
         Check(up > down, "rises fast for cuts, fades gently");
         Check(Math.Abs(RoomRules.Luma(1, 1, 1) - 1f) < 1e-5f && RoomRules.Luma(0, 1, 0) > RoomRules.Luma(1, 0, 0), "brightness weights green most");
+    }
+
+    private static void Buildings()
+    {
+        foreach (int style in new[] { CityRules.DeckAccess, CityRules.Tenement, CityRules.LowRise })
+        {
+            Check(Math.Abs(CityRules.BuildingHeight(style, 1) - CityRules.GroundHeight(style)) < 1e-4f, "one floor is the ground floor");
+            for (int f = 1; f <= 30; f++)
+            {
+                Check(Math.Abs(CityRules.FloorY(style, f) + CityRules.StoreyHeight(style) - CityRules.BuildingHeight(style, f + 1)) < 1e-3f, "floors stack to the building's height");
+                Check(CityRules.FloorY(style, f) > CityRules.FloorY(style, f - 1), "each floor is above the last");
+            }
+        }
+        Check(CityRules.StoreyHeight(CityRules.Tenement) > CityRules.StoreyHeight(CityRules.DeckAccess), "tenements have taller ceilings");
+        for (float wall = 2f; wall < 80f; wall += 0.37f)
+            for (float bay = 1.6f; bay <= 5f; bay += 0.4f)
+            {
+                int n = CityRules.Bays(wall, bay);
+                Check(n >= 1, "at least one window");
+                if (n > 1) Check((wall - 0.6f) / n >= bay - 1e-3f, "bays are at least the asked width");
+                float first = CityRules.BayCentre(wall, n, 0), last = CityRules.BayCentre(wall, n, n - 1);
+                Check(Math.Abs(first + last) < 1e-3f && Math.Abs(first) <= wall * 0.5f, "windows centred on the wall");
+            }
+        // Lit share comes out close to what was asked, and is the same every time.
+        foreach (float share in new[] { 0f, 0.2f, 0.5f, 0.9f, 1f })
+        {
+            int lit = 0, total = 0;
+            for (int f = 0; f < 60; f++) for (int b = 0; b < 60; b++) { total++; if (CityRules.WindowLit(42, f, b, share)) lit++; }
+            Check(Math.Abs(lit / (float)total - share) < 0.04f, "lit share near " + share + " (got " + lit / (float)total + ")");
+        }
+        Check(CityRules.WindowLit(7, 3, 4, 0.5f) == CityRules.WindowLit(7, 3, 4, 0.5f), "seeded, not random");
+        for (int i = 0; i < 20000; i++) { float h = CityRules.Hash(i, i * 3, i * 7); Check(h >= 0f && h < 1f, "hash in 0..1"); }
+    }
+
+    private static void Cables()
+    {
+        var a = new UnityEngine.Vector3(0, 10, 0);
+        var b = new UnityEngine.Vector3(12, 8, 3);
+        Check(Math.Abs(CityRules.Sag(0f, 2f)) < 1e-6f && Math.Abs(CityRules.Sag(1f, 2f)) < 1e-6f, "cable fixed at both ends");
+        Check(Math.Abs(CityRules.Sag(0.5f, 2f) - 2f) < 1e-5f, "sags the asked amount in the middle");
+        for (float t = 0; t <= 0.5f; t += 0.01f) Check(Math.Abs(CityRules.Sag(t, 1f) - CityRules.Sag(1f - t, 1f)) < 1e-5f, "sag is symmetric");
+        var mid = CityRules.CablePoint(a, b, 1.5f, 0.5f);
+        Check(Math.Abs(mid.y - (9f - 1.5f)) < 1e-4f && Math.Abs(mid.x - 6f) < 1e-4f, "middle point hangs below the straight line");
+        float straight = UnityEngine.Vector3.Distance(a, b);
+        Check(Math.Abs(CityRules.CableLength(a, b, 0f, 16) - straight) < 1e-3f, "a tight cable is the straight line");
+        Check(CityRules.CableLength(a, b, 1.5f, 64) > straight, "a sagging cable is longer");
+        Check(CityRules.CableLength(a, b, 3f, 64) > CityRules.CableLength(a, b, 1.5f, 64), "more sag, longer cable");
+        // Parabola vs a true catenary for a shallow cable: within a few millimetres.
+        float span = 10f, sag = 0.4f, c = span * span / (8f * sag);
+        for (float t = 0; t <= 1f; t += 0.05f)
+        {
+            float x = (t - 0.5f) * span;
+            float cat = (float)(c * Math.Cosh(x / c) - c * Math.Cosh(span * 0.5 / c)) * -1f;   // drop below the ends
+            Check(Math.Abs(CityRules.Sag(t, sag) - cat) < 0.006f, "close to a real catenary at t=" + t);
+        }
+        Check(CityRules.Bulbs(10f, 0.5f) == 21 && CityRules.Bulbs(0.1f, 0.5f) == 2, "bulb count");
+        for (float t = 0; t < 100; t += 0.37f)
+        {
+            float w = CityRules.Twinkle(0.3f, t, 0.45f);
+            Check(w >= 0.55f - 1e-5f && w <= 1f + 1e-5f, "twinkle never goes fully out");
+        }
+        Check(CityRules.Twinkle(0.3f, 12f, 0f) == 1f, "no twinkle, steady");
+        Check(CityRules.BulbColour(5, false) == 0 && CityRules.BulbColour(5, true) == 1 && CityRules.BulbColour(-3, true) >= 0, "bulb colours");
+        float prev = -1;
+        for (int i = 0; i <= 100; i++) { float h = CityRules.HazeAmount(i / 100f, 0.5f); Check(h >= prev && h >= 0 && h <= 1, "further back, hazier"); prev = h; }
+        Check(CityRules.HazeAmount(0.8f, 1f) > CityRules.HazeAmount(0.8f, 0f), "fog thickens the haze");
+        Check(CityRules.HazeAmount(0f, 1f) == 0f, "nearest layer is clear");
+        for (float x = 0; x <= 1f; x += 0.001f)
+        {
+            float h = CityRules.SkylineHeight(9, x, 18, 0.9f);
+            Check(h > 0f && h <= 0.9f + 1e-5f, "skyline within the card");
+            Check(h == CityRules.SkylineHeight(9, x, 18, 0.9f), "same seed, same skyline");
+        }
+        Check(CityRules.StreakLength(1f, 0f) > CityRules.StreakLength(0.2f, 0f) && CityRules.StreakLength(1f, 0f) > CityRules.StreakLength(1f, 1f), "streaks: long when grazing and calm");
+        for (float t = 0; t < 1000; t += 3.3f) { float f = CityRules.Flow(t, 0.6f, 2f); Check(f >= 0f && f < 1f, "flow wraps"); }
+    }
+
+    private static void Timetable()
+    {
+        // Everyone sees the same train: the position depends only on the server time.
+        int seen = 0;
+        for (long ms = 0; ms < 600000; ms += 250)
+        {
+            float r = CityRules.TrainRun((int)ms, 75f, 18f, 0f);
+            Check(r >= 0f && r < 75f / 18f + 1e-3f, "run within the period");
+            if (r >= 0f && r <= 1f) seen++;
+        }
+        Check(Math.Abs(seen / 2400f - 18f / 75f) < 0.01f, "on screen for its run time each period");
+        Check(Math.Abs(CityRules.TrainRun(9000, 75f, 18f, 0f) - 0.5f) < 1e-4f, "halfway after 9 s of an 18 s run");
+        Check(CityRules.TrainReversed(0, 75f, 0f) != CityRules.TrainReversed(75000, 75f, 0f), "alternate runs go back the other way");
+        // Server time is an int that wraps past 2^31 ms: the train must carry on smoothly through it.
+        int before = int.MaxValue - 500, after = unchecked(int.MaxValue + 500);
+        float rb = CityRules.TrainRun(before, 60f, 20f, 0f), ra = CityRules.TrainRun(after, 60f, 20f, 0f);
+        Check(Math.Abs((ra - rb) * 20f - 1f) < 0.01f || ra < rb, "no jump when server time wraps");
+        Check(CityRules.TrainRun(100000, 60f, 20f, 5f) != CityRules.TrainRun(100000, 60f, 20f, 0f), "offset shifts the timetable");
+        int sparks = 0;
+        for (float r = 0; r <= 1f; r += 0.0005f) { float s = CityRules.Spark(r, 14, 7); Check(s >= 0f && s <= 1f, "spark in 0..1"); if (s > 0.5f) sparks++; }
+        Check(sparks > 0 && sparks < 200, "a few brief sparks per run, not constant");
+        Check(CityRules.Spark(-0.2f, 14, 7) == 0f && CityRules.Spark(1.3f, 14, 7) == 0f, "no spark with no train");
+        float peak = 0, low = 1;
+        for (float t = 0; t < 10f; t += 0.01f) { float b = CityRules.Beacon(t, 2.4f); peak = Math.Max(peak, b); low = Math.Min(low, b); Check(b >= 0 && b <= 1, "beacon in 0..1"); }
+        Check(peak > 0.99f && low < 0.01f, "beacon flashes fully and goes dark");
+        Check(Math.Abs(CityRules.Beacon(1.0f, 2.4f) - CityRules.Beacon(3.4f, 2.4f)) < 1e-4f, "beacon repeats every period");
+        for (float t = 0; t < 30f; t += 0.05f) { float p = CityRules.TankPulse(t, 6f); Check(p >= 0.4f - 1e-5f && p <= 1f + 1e-5f, "tank pulse range"); }
+        for (float t = 0; t < 60f; t += 0.01f) Check(CityRules.Flicker(5, t, 0f) == 1f, "healthy signs never flicker");
+        int dark = 0;
+        for (float t = 0; t < 60f; t += 0.01f) { float f = CityRules.Flicker(5, t, 1f); Check(f >= 0 && f <= 1, "flicker in 0..1"); if (f < 0.1f) dark++; }
+        Check(dark > 100, "failing signs drop out");
+        Check(CityRules.LayoutName(0).StartsWith("A") && CityRules.LayoutName(2).StartsWith("C") && CityRules.LayoutName(3) == "Layout D", "layout names");
+        Check(CityRules.NextLayout(2, 3) == 0 && CityRules.NextLayout(0, 3) == 1 && CityRules.NextLayout(0, 0) == 0, "next layout wraps");
     }
 }

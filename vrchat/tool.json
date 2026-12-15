@@ -14,6 +14,11 @@
       "name": "com.edx-x11.unxroom",
       "folder": "UnX Room",
       "unitypackage": "RBI-UnX-Room.unitypackage"
+    },
+    {
+      "name": "com.edx-x11.unxcity",
+      "folder": "UnX City",
+      "unitypackage": "RBI-UnX-City.unitypackage"
     }
   ]
 }
