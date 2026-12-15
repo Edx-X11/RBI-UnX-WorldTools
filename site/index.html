@@ -54,6 +54,7 @@
   <nav aria-label="Site">
     <a href="#room">The room</a>
     <a href="#city">The city</a>
+    <a href="#harborlight">Harborlight</a>
     <a href="#os">The computer</a>
     <a class="wide" href="#install">Install</a>
     <a href="https://github.com/Edx-X11/RBI-UnX-WorldTools/wiki">Guide</a>
@@ -145,6 +146,18 @@
   </div>
 </section>
 
+<section class="block" id="harborlight" aria-labelledby="harborlight-title">
+  <h2 id="harborlight-title">RBI Harborlight Loft</h2>
+  <p class="intro">Rebuild Harborlight Loft, the cozy harbour world, from scratch and in its own layout. One button builds it all, or build each part on its own. Nothing is copied from the original world: the builders make every piece.</p>
+  <div class="cards">
+    <div class="card eco prop" style="--c:#f2c46a"><h3>Pier and bollards</h3><p>A dark slate deck under the lobby and the two suites, with walkways between them, timber piles and amber bollards along the edges.</p></div>
+    <div class="card eco prop" style="--c:#7a7672"><h3>Quay and promenade</h3><p>A stone quay wall, a railed promenade with warm streetlights and trees, stairs down to the pier, and a road that runs into a tunnel in each headland.</p></div>
+    <div class="card eco prop" style="--c:#e7a3ad"><h3>Lighthouse</h3><p>A banded lighthouse on its own rock with the keeper's cottage. Its two beams turn on the server clock, so everyone sees the same sweep.</p></div>
+    <div class="card eco prop" style="--c:#3fa6a0"><h3>Coast and islands</h3><p>Two headlands with grass and heather, reefs and skerries, and the DJ island reached by a timber causeway from the lobby.</p></div>
+    <div class="card eco prop" style="--c:#c8433a"><h3>Railway bridge</h3><p>The red cantilever bridge from RBI UnX City, with its train crossing on the server clock into the headland tunnel.</p></div>
+  </div>
+</section>
+
 <section class="block" id="os" aria-labelledby="os-title">
   <h2 id="os-title">RBI UnX OS</h2>
   <p class="intro">A computer that runs inside VRChat. It boots to an E_DX Rose desktop, everyone sees the same screen, and every app can also stand in the room on its own.</p>
@@ -163,7 +176,7 @@
   <h2 id="install-title">Install</h2>
   <ol class="steps">
     <li><strong>Add the listing to VCC:</strong> press <em>Add to VRChat Creator Companion</em> above, or in VCC go to Settings, Packages, Add Repository and paste <code>https://unx.etworks.xyz/vpm.json</code>. It also carries the RBI packages UnX builds on.</li>
-    <li><strong>Add RBI UnX Room, RBI UnX City and/or RBI UnX OS to your world project</strong> in VCC. Room and OS bring RBI Atmos and E_DX Udon Core with them; City needs only the VRChat SDK.</li>
+    <li><strong>Add RBI UnX Room, RBI UnX City, RBI UnX OS and/or RBI Harborlight Loft to your world project</strong> in VCC. Room and OS bring RBI Atmos and E_DX Udon Core with them; City needs only the VRChat SDK, and Harborlight Loft brings City.</li>
     <li><strong>Open Unity, then EDX Assets &gt; RBI Hub.</strong> The UnX Room, UnX City and UnX OS pages have a button for every tool, and the Start page checks your set-up.</li>
   </ol>
   <p class="note">Prefer Unity's importer? <a href="vrchat/RBI-UnX-Room.unitypackage">RBI-UnX-Room.unitypackage</a> (needs E_DX Udon Core and RBI Atmos from <a href="https://seeds.etworks.xyz/">seeds.etworks.xyz</a>) <a href="vrchat/RBI-UnX-City.unitypackage">RBI-UnX-City.unitypackage</a> and <a href="vrchat/RBI-UnX-OS.unitypackage">RBI-UnX-OS.unitypackage</a> (needs UnX Room too). Needs the VRChat Worlds SDK 3.10.4 or newer.</p>
