@@ -5,7 +5,11 @@
 
 - New: Town Blocks. The town behind the promenade, laid out as in the original world (66 blocks), with parapets, roof plant and windows on every side, about a third of them lit.
 - New: Dusk Light and Fog. The original world's mauve fog and ambient light, a low warm sun over the open sea, and a dusk sky if the scene has none. Build Harborlight Loft does this first, so the generated textures match the fog.
-- Generated textures are rewritten whenever their content changes.
+- New: Loft Pavilions. The lobby, the Media Lounge and the Bedroom at the original world's sizes, each with its big front window, clad as the original: a slate plinth, walnut board siding, slate corner posts and window reveals, a slate parapet with a cap, walnut eaves with a warm strip light, and a roof membrane. The floors are walkable; rooms and furniture come later.
+- New: Pavilion Roofs. Tar and gravel with galvanised flashing; an HVAC unit and two vents on each; the lit HARBORLIGHT LOFT sign and a hatch on the lobby; a satellite dish with its cable tray and a TV aerial on the Media Lounge; a skylight, plant pots and string lights on the Bedroom.
+- Quay Steps now as in the original world: a stone flight along the quay wall beside each suite's deck, joined to the deck by a slate jetty, with an iron handrail, a lamp at the top, a lantern and a life ring at the bottom, and the railing gap at the top.
+- The pier now fits the pavilions as in the original (1.6 m round each, walkways between them).
+- - Generated textures are rewritten whenever their content changes.
 ## 1.0.0 (2026-12-15)
 
 - First release: the harbour of Harborlight Loft, built by tools ported from the editor scripts that made the original world, in its own layout (north is -z, out to sea; the water is at y -0.14). Every mesh and texture is generated.
