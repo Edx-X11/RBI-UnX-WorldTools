@@ -33,3 +33,22 @@ jobs:
       - name: Site links
         run: |
           for f in $(grep -oE '(href|src)="[^"#:]+"' site/index.html | sed -E 's/.*="([^"]+)"/\1/' | grep -v '^vrchat/' | grep -v '^vpm' ); do test -e "site/$f" || { echo "missing site/$f"; exit 1; }; done
+
+  compile:
+    # The packages compiled the way Unity compiles them, against Unity 2022.3 and the VRChat SDK (with UdonSharp),
+    # uGUI and TextMeshPro (and the RBI-Seedgen packages UnX uses), so a script that wouldn't compile in a creator's project fails here first.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '8.0.x'
+      - uses: actions/cache@v4
+        with:
+          path: ~/.cache/rbi-unity-ref
+          key: unity-ref-${{ hashFiles('vrchat/tool.json') }}-v2
+      - name: Compile against Unity and the VRChat SDK
+        run: python3 vrchat/compile_check.py
