@@ -33,6 +33,11 @@ UNITY_EVENTS = {"Start", "Update", "LateUpdate", "FixedUpdate", "PostLateUpdate"
                 "Interact", "OnDeserialization", "OnPreSerialization", "OnPlayerRestored", "OnValidate"}
 
 
+AMBIGUOUS = ["VRCStation"]
+# Types that live in VRC.SDKBase: a file using them needs "using VRC.SDKBase;" (or the full name).
+SDKBASE_TYPES = ["VRCShader", "VRCPlayerApi", "Networking", "Utilities", "VRCUrl", "InputManager"]
+
+
 def strip(code):
     code = re.sub(r"/\*.*?\*/", lambda m: "\n" * m.group(0).count("\n"), code, flags=re.S)
     code = re.sub(r"//[^\n]*", "", code)
@@ -62,6 +67,18 @@ def main():
                     problems.append("%s:%d: %s" % (rel, n, what))
             if STATIC_FIELD.match(line) and " const " not in line:
                 problems.append("%s:%d: static field (UdonSharp rejects them; use const, a parameter or an instance field)" % (rel, n))
+        if "using VRC.SDKBase;" not in code and "namespace VRC.SDKBase" not in code:
+            for name in SDKBASE_TYPES:
+                for n, line in enumerate(code.split("\n"), 1):
+                    if re.search(r"(?<![\w.])" + name + r"\s*[.\[]|(?<![\w.])" + name + r"\s+\w", line):
+                        problems.append("%s:%d: %s is in VRC.SDKBase: add 'using VRC.SDKBase;'" % (rel, n, name))
+                        break
+        # Types the SDK defines in both VRC.SDKBase and VRC.SDK3.Components: with both usings, a bare name won't compile.
+        if "using VRC.SDKBase;" in code and "using VRC.SDK3.Components;" in code:
+            for name in AMBIGUOUS:
+                for n, line in enumerate(code.split("\n"), 1):
+                    if re.search(r"(?<![\w.])" + name + r"\b", line):
+                        problems.append("%s:%d: %s is in both VRC.SDKBase and VRC.SDK3.Components; write VRC.SDK3.Components.%s" % (rel, n, name, name))
         behaviour = re.search(r"class\s+(\w+)\s*:\s*UdonSharpBehaviour", code)
         abstract = re.search(r"abstract\s+class\s+\w+\s*:\s*UdonSharpBehaviour", code)
         if behaviour and not abstract and "UdonBehaviourSyncMode" not in code:
