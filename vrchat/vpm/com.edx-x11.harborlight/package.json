@@ -1,8 +1,8 @@
 {
   "name": "com.edx-x11.harborlight",
   "displayName": "RBI Harborlight Loft",
-  "version": "1.0.6",
-  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.harborlight-1.0.6.zip",
+  "version": "1.0.7",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.harborlight-1.0.7.zip",
   "unity": "2022.3",
   "description": "Rebuild Harborlight Loft, E_DX's cozy harbour world for VRChat, from scratch, with tools ported from the scripts that built the original, in its own layout. This version builds the harbour: the sea, the slate pier with amber bollards, the quay, promenade and road into two hill tunnels, the ledged headlands with boulders, skerries, sea stacks and foam, the lighthouse island with beams on the server clock, the DJ island and causeway, rolling hills, the town's blocks with lit windows, the original dusk fog and light, and the three-tower Forth-style railway bridge with its viaduct and train. One button builds it all, or each part on its own. Find it in the RBI Hub (EDX Assets > RBI Hub).",
   "author": {

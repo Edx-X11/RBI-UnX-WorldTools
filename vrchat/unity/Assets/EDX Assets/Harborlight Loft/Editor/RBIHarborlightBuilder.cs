@@ -211,9 +211,29 @@ namespace RBI.Harborlight
                 "takes a minute. Parts you built before are rebuilt.", "Build", "Cancel")) return;
             Undo.SetCurrentGroupName("Build Harborlight Loft");
             int group = Undo.GetCurrentGroup();
-            Dusk(); Water(); Pier(); Loft(); Roofs(); PierHouse(); Promenade(); Steps(); Coastline(); Lighthouse(); DJIslandAndCauseway(); Rooftop(); Hills(); Mountains(); Town(); HQ(); Park(); Relay(); Woods(); Cars(); Railway(); Station();
+            // Each part is built on its own: if one fails, the rest are still built, and the failures are listed at the end.
+            var steps = new (string name, Action build)[]
+            {
+                ("Dusk Light and Fog", Dusk), ("Harbour Water", Water), ("Harbour Pier", Pier), ("Loft Pavilions", Loft), ("Pavilion Roofs", Roofs),
+                ("Spawn Pier House", PierHouse), ("Quay and Promenade", Promenade), ("Quay Steps", Steps), ("Coastline", Coastline),
+                ("Lighthouse Island", Lighthouse), ("DJ Island and Causeway", DJIslandAndCauseway), ("DJ Tower and Rooftop", Rooftop),
+                ("Hills and Road Tunnels", Hills), ("Distant Mountains", Mountains), ("Town Blocks", Town), ("RBIndustries HQ Tower", HQ),
+                ("Founders' Green", Park), ("Relay Station and Power Line", Relay), ("Woods", Woods), ("Parked Cars", Cars),
+                ("Railway Bridge and Train", Railway), ("Harborlight Central", Station),
+            };
+            var failed = new List<string>();
+            for (int i = 0; i < steps.Length; i++)
+            {
+                EditorUtility.DisplayProgressBar("Build Harborlight Loft", steps[i].name, i / (float)steps.Length);
+                try { steps[i].build(); }
+                catch (Exception e) { failed.Add(steps[i].name); Debug.LogError("[RBI Harborlight Loft] " + steps[i].name + " failed; the other parts are still built.\n" + e); }
+            }
+            EditorUtility.ClearProgressBar();
             Undo.CollapseUndoOperations(group);
-            Done(Root().gameObject, "Built the harbour. Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
+            if (failed.Count > 0)
+                EditorUtility.DisplayDialog("Build Harborlight Loft", "These parts failed (the rest were built): " + string.Join(", ", failed) +
+                                            ". The Console has the details; please send them to the package's issues page.", "OK");
+            Done(Root().gameObject, "Built the harbour" + (failed.Count > 0 ? " except " + string.Join(", ", failed) : "") + ". Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
                                     "then bake the lighting. The interiors come in a later version of this package.");
         }
 

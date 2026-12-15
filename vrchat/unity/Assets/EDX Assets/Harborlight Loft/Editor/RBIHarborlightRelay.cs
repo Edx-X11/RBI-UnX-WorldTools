@@ -189,9 +189,10 @@ namespace RBI.Harborlight
             hb.Box(new Vector3(0.75f, 2.12f, fz + 0.025f), new Vector3(1.36f, 0.36f, 0.03f));
             hut.Use(mWin); hb.Box(new Vector3(1.05f, 1.45f, fz + 0.015f), new Vector3(0.6f, 0.45f, 0.03f));
             GameObject hutGo = EmitFar(hut, hutT, "HL_Relay_Hut");
-            var sign = new GameObject("RBI RELAY 01").transform;
-            sign.SetParent(hutT, false); sign.localPosition = new Vector3(0.75f, 2.12f, fz + 0.045f); sign.localRotation = Quaternion.Euler(0f, 180f, 0f);
-            var tmp = sign.gameObject.AddComponent<TextMeshPro>();
+            // Adding TextMeshPro swaps the Transform for a RectTransform, so keep the GameObject, not the Transform.
+            var sign = new GameObject("RBI RELAY 01");
+            sign.transform.SetParent(hutT, false); sign.transform.localPosition = new Vector3(0.75f, 2.12f, fz + 0.045f); sign.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
+            var tmp = sign.AddComponent<TextMeshPro>();
             tmp.text = "RBI RELAY 01"; tmp.alignment = TextAlignmentOptions.Center; tmp.color = cream;
             tmp.enableAutoSizing = true; tmp.fontSizeMin = 0.1f; tmp.fontSizeMax = 3f; tmp.rectTransform.sizeDelta = new Vector2(1.22f, 0.24f);
             sign.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;

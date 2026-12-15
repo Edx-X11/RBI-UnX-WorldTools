@@ -1,6 +1,11 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.7 (2026-12-15)
+
+- Fixed: Relay Station and Power Line stopped with an error at the hut's sign, and Build Harborlight Loft stopped with it, so the woods, the parked cars, the railway bridge and Harborlight Central were never built.
+- Build Harborlight Loft now builds every part on its own: if one fails, the rest are still built, and the failed parts are listed at the end. It also shows its progress.
+
 ## 1.0.6 (2026-12-15)
 
 - Founders' Green gets the original world's last park polish: the HARBORLIGHT ESPRESSO café at the back of the park (brick, a slate roof and chimney, a glowing shopfront and door under a striped awning, the sign with a glowing cup, a terrace with tables, chairs, a chalkboard and planters, a door lamp and a terrace light), a café path, dark edging along every path and round the paved plaza, a stone rim round the pond, fourteen more trees, four more benches, three more lamps, warm flower beds, a greener lawn and a taller hedge.
