@@ -22,7 +22,7 @@ namespace RBI.Harborlight
         // The room box (room-local): outer wall faces, wall top, base.
         const float PHX = 3.55f, PHZ = 3.05f, PHTop = 3.5f, PHBase = -0.30f, PHWallT = 0.30f;
         const float PHOff = 0.004f, PHBrick = 0.034f, PHTim = 0.030f, PHTrimOut = 0.06f;
-        const float PHPad = 0.5f, PHPitch = 28f, PHOver = 0.35f, PHGable = 0.25f, PHWater = -0.30f;
+        const float PHPad = 0.5f, PHPitch = 28f, PHOver = 0.35f, PHGable = 0.25f, PHWater = WaterY;
         // The arched back window: centre x 0, sill at 1.0, springing at 1.8, 1.5 m wide.
         const float ArchHalf = 0.75f, ArchSill = 1.0f, ArchSpring = 1.8f;
 

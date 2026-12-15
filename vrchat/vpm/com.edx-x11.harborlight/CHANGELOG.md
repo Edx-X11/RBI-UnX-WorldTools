@@ -4,6 +4,7 @@
 ## 1.0.7 (2026-12-15)
 
 - Fixed: Relay Station and Power Line stopped with an error at the hut's sign, and Build Harborlight Loft stopped with it, so the woods, the parked cars, the railway bridge and Harborlight Central were never built.
+- The sea is lower (y -0.45, was -0.14), so the pier deck, the jetties and the bottom steps stand clear of it; the foam, the shore, the quay wall's weed band and the pier house's boat follow it.
 - Build Harborlight Loft now builds every part on its own: if one fails, the rest are still built, and the failed parts are listed at the end. It also shows its progress.
 
 ## 1.0.6 (2026-12-15)
