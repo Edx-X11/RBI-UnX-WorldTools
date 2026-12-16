@@ -46,10 +46,10 @@ namespace RBI.RainyTower
         {
             return new[]
             {
-                B.Glow("Rainy Tower Fairy Warm", Lamp, 3f), B.Glow("Rainy Tower Fairy Pink", Neon, 3f), B.Glow("Rainy Tower Fairy Teal", Haze, 3f),
-                B.Glow("Rainy Tower LED Violet", new Color(0.55f, 0.3f, 1f), 3f), B.Glow("Rainy Tower LED Green", new Color(0.3f, 1f, 0.5f), 2.5f),
+                B.Glow("Rainy Tower Fairy Warm", new Color(1f, 0.62f, 0.25f), 1.5f), B.Glow("Rainy Tower Fairy Pink", Neon, 1.6f), B.Glow("Rainy Tower Fairy Teal", Haze, 1.6f),
+                B.Glow("Rainy Tower LED Violet", new Color(0.55f, 0.3f, 1f), 1.8f), B.Glow("Rainy Tower LED Green", new Color(0.3f, 1f, 0.5f), 2.5f),
                 B.Glow("Rainy Tower LED Red", new Color(1f, 0.15f, 0.2f), 2.5f), B.Glow("Rainy Tower Glow Stars", new Color(0.7f, 1f, 0.75f), 1.4f),
-                B.Glow("Rainy Tower Lantern Paper", new Color(1f, 0.82f, 0.62f), 1.3f), B.Glow("Rainy Tower Phone Screen", new Color(0.6f, 0.8f, 1f), 1.5f),
+                B.Glow("Rainy Tower Lantern Paper", new Color(1f, 0.7f, 0.45f), 0.55f), B.Glow("Rainy Tower Phone Screen", new Color(0.6f, 0.8f, 1f), 1.5f),
             };
         }
 
@@ -378,6 +378,14 @@ namespace RBI.RainyTower
             var lantern = new List<Vector2>();
             for (int i = 0; i <= 12; i++) { float a = Mathf.PI * i / 12f; lantern.Add(new Vector2(Mathf.Sin(a) * 0.22f * (1f + 0.02f * (i % 2)) + 0.001f, -Mathf.Cos(a) * 0.2f)); }
             Lathe(g, GLantern, At(cr + Vector3.down * 0.62f), lantern.ToArray(), 22);
+            // The lantern's wire ribs, so it reads as paper on a frame rather than a flat glowing ball.
+            for (int i = 1; i < 12; i++)
+            {
+                float a = Mathf.PI * i / 12f, rr = Mathf.Sin(a) * 0.222f, yy = -Mathf.Cos(a) * 0.2f;
+                var rib = new List<Vector3>();
+                for (int k = 0; k <= 24; k++) { float t = k * Mathf.PI * 2f / 24f; rib.Add(cr + Vector3.down * 0.62f + new Vector3(Mathf.Cos(t) * rr, yy, Mathf.Sin(t) * rr)); }
+                Tube(b, DarkMetal, Matrix4x4.identity, rib, 0.0018f, 4);
+            }
             Lathe(b, WhiteLam, At(new Vector3(x1 - 1.2f, FlatH, z1 - 0.9f)), new[] { new Vector2(0.001f, -0.046f), new Vector2(0.03f, -0.045f), new Vector2(0.058f, -0.03f), new Vector2(0.06f, 0f) }, 16);
             Blob(g, GRed, At(new Vector3(x1 - 1.2f, FlatH - 0.047f, z1 - 0.88f)), Vector3.one * 0.003f, null, 6, 4);
             for (int i = 0; i < 16; i++)
