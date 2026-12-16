@@ -1,5 +1,10 @@
 # Changelog: RBI UnX OS
 
+## 1.0.2 (2026-12-16)
+
+- UnX Computer: the monitor is modelled now, as in Harborlight Loft, instead of a box: a cabinet round the screen, the tube housing tapering back, a neck and a foot. Same Rose plastic, same collider.
+- App panels: the CRT frame is a cabinet with a tapering tube housing; the plastic frame is a proper mesh. Colliders unchanged.
+
 ## 1.0.1 (2026-12-15)
 
 - The sticky-note box holds you still while you write (needs Udon Core 1.1.3).
