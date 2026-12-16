@@ -703,7 +703,8 @@ namespace RBI.Harborlight
             Print(f, new Vector3(hx - 0.02f, 1.75f, 1.2f), Vector3.left, new Vector2(0.6f, 0.8f), m.walnut, m.printA);
             Print(f, new Vector3(-2.6f, 1.7f, -hz + 0.02f), Vector3.forward, new Vector2(0.5f, 0.66f), m.walnut, m.printB);
             Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 2.45f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(0.8f, 0.72f, 0.4f), m.walnut, m.brass, 2);
-            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), 90f))
+            // UnX Room's tank shows its water on its -z face: turn that to the room (+x here).
+            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), -90f))
                 Slot(part, "Fish tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), 90f);
             Slot(part, "Books on the coffee table", new Vector3(-0.75f, 0.41f, 0.4f));
             Slot(part, "Plushies on the sofa", new Vector3(0.86f, 0.51f, 0.4f), -90f);
@@ -891,7 +892,8 @@ namespace RBI.Harborlight
 
             // The aquarium on a stand against the back wall between the doors; pendants; plants.
             Cabinet(f, Matrix4x4.Translate(new Vector3(0f, 0f, -hz + 0.25f)), new Vector3(1.3f, 0.75f, 0.45f), m.walnut, m.brass, 2);
-            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(0f, 0.75f, -hz + 0.25f), 0f, 2f))
+            // Its water face (-z) turned to the room (+z here).
+            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(0f, 0.75f, -hz + 0.25f), 180f, 2f))
                 Slot(part, "Aquarium", new Vector3(0f, 0.75f, -hz + 0.25f));
             Pendant(f, g, new Vector3(-1.5f, 2.3f, 0f), ceil, m);
             Pendant(f, g, new Vector3(1.8f, 2.1f, 2.6f), ceil, m);
