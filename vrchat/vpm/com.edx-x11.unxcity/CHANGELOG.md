@@ -1,5 +1,8 @@
 # Changelog: RBI UnX City
 
+## 1.1.4 (2026-12-16)
+
+- Rebuilding something whose mesh grew a lot (past 65,000 vertices, say) now really replaces the saved mesh. Before, the old geometry could stay in the asset while the builder reported success.
 
 ## 1.1.3 (2026-12-16)
 

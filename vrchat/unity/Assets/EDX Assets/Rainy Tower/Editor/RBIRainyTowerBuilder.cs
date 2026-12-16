@@ -89,11 +89,36 @@ namespace RBI.RainyTower
             Debug.Log("[RBI Rainy Tower Flat] " + message);
         }
 
+        /// Saves a mesh as an asset, or writes it into the existing asset of the same name. The new data is copied in
+        /// array by array (an existing mesh asset can't be replaced with EditorUtility.CopySerialized: when the new mesh
+        /// is bigger, the old geometry stays).
+        static Mesh SaveMesh(Mesh m)
+        {
+            B.Folders();
+            string path = B.Gen + "/" + m.name + ".asset";
+            var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (old == null) { AssetDatabase.CreateAsset(m, path); return m; }
+            old.Clear();
+            old.indexFormat = m.indexFormat;
+            old.SetVertices(m.vertices);
+            old.SetNormals(m.normals);
+            old.SetTangents(m.tangents);
+            old.SetColors(m.colors);
+            var uv = new List<Vector2>();
+            for (int ch = 0; ch < 2; ch++) { m.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+            old.subMeshCount = m.subMeshCount;
+            for (int i = 0; i < m.subMeshCount; i++) old.SetTriangles(m.GetTriangles(i), i, false);
+            old.RecalculateBounds();
+            EditorUtility.SetDirty(old);
+            Object.DestroyImmediate(m);
+            return old;
+        }
+
         static GameObject Emit(Transform parent, string name, B.Builder b, Material[] mats, bool lightmapped, bool collide)
         {
             Mesh mesh = b.Build("RBI Rainy Tower " + name);
             if (lightmapped) Unwrapping.GenerateSecondaryUVSet(mesh);
-            mesh = B.Save(mesh);
+            mesh = SaveMesh(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;

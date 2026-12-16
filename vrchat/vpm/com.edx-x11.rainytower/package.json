@@ -28,7 +28,7 @@
   ],
   "vpmDependencies": {
     "com.vrchat.worlds": ">=3.10.4",
-    "com.edx-x11.unxcity": ">=1.1.3",
+    "com.edx-x11.unxcity": ">=1.1.4",
     "com.edx-x11.unxroom": ">=1.0.5",
     "com.edx-x11.worldkit": ">=1.0.7",
     "com.edx-x11.unxos": ">=1.0.2",
