@@ -184,9 +184,19 @@ namespace RBI.UnXCity
             Folders();
             string path = Gen + "/" + m.name + ".asset";
             var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            if (old != null) { EditorUtility.CopySerialized(m, old); Object.DestroyImmediate(m); return old; }
-            AssetDatabase.CreateAsset(m, path);
-            return m;
+            if (old == null) { AssetDatabase.CreateAsset(m, path); return m; }
+            // Copied in array by array: EditorUtility.CopySerialized leaves the old geometry when the new mesh is bigger.
+            old.Clear();
+            old.indexFormat = m.indexFormat;
+            old.SetVertices(m.vertices); old.SetNormals(m.normals); old.SetTangents(m.tangents); old.SetColors(m.colors);
+            var uv = new List<Vector2>();
+            for (int ch = 0; ch < 2; ch++) { m.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+            old.subMeshCount = m.subMeshCount;
+            for (int i = 0; i < m.subMeshCount; i++) old.SetTriangles(m.GetTriangles(i), i, false);
+            old.RecalculateBounds();
+            EditorUtility.SetDirty(old);
+            Object.DestroyImmediate(m);
+            return old;
         }
 
         public static string Safe(string s) { foreach (char c in Path.GetInvalidFileNameChars()) s = s.Replace(c, '_'); return s; }

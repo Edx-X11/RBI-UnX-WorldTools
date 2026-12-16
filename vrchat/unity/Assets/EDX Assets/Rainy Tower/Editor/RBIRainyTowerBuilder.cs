@@ -38,7 +38,7 @@ namespace RBI.RainyTower
         const float WinX0 = -0.2f, WinX1 = 3.0f, WinSill = 0.85f, WinTop = 2.25f;
 
         // The view (Layout A): the hill falls away on -z to the river.
-        const float ViaductZ = -118f, RiverZ = -210f, RiverY = -24f, FarBankZ = -260f;
+        const float ViaductZ = -118f, RiverZ = -210f, RiverY = -16f, FarBankZ = -260f;
 
         static readonly Color Night = B.Night, Rose = B.Rose, Haze = B.Haze, Neon = B.Neon, Sodium = B.Sodium, Lamp = B.Lamp;
 
@@ -59,9 +59,22 @@ namespace RBI.RainyTower
         static GameObject Part(string name)
         {
             Transform root = Root();
-            Transform old = root.Find(name);
             Vector3 pos = Vector3.zero; Quaternion rot = Quaternion.identity;
-            if (old != null) { pos = old.localPosition; rot = old.localRotation; Undo.DestroyObjectImmediate(old.gameObject); }
+            bool kept = false;
+            // Every older copy of this part goes, in every Rainy Tower Flat root in the scene (an older build or a duplicated
+            // root would otherwise stay inside the new one: a second hill under the road, old furniture over the new).
+            foreach (GameObject r in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects())
+            {
+                if (r.name != RootName) continue;
+                for (int i = r.transform.childCount - 1; i >= 0; i--)
+                {
+                    Transform old = r.transform.GetChild(i);
+                    if (old.name != name) continue;
+                    if (!kept && r.transform == root) { pos = old.localPosition; rot = old.localRotation; kept = true; }
+                    Undo.DestroyObjectImmediate(old.gameObject);
+                }
+                if (r.transform != root && r.transform.childCount == 0) Undo.DestroyObjectImmediate(r);
+            }
             var go = new GameObject(name);
             Undo.RegisterCreatedObjectUndo(go, name);
             go.transform.SetParent(root, false);
@@ -76,11 +89,36 @@ namespace RBI.RainyTower
             Debug.Log("[RBI Rainy Tower Flat] " + message);
         }
 
+        /// Saves a mesh as an asset, or writes it into the existing asset of the same name. The new data is copied in
+        /// array by array (an existing mesh asset can't be replaced with EditorUtility.CopySerialized: when the new mesh
+        /// is bigger, the old geometry stays).
+        static Mesh SaveMesh(Mesh m)
+        {
+            B.Folders();
+            string path = B.Gen + "/" + m.name + ".asset";
+            var old = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            if (old == null) { AssetDatabase.CreateAsset(m, path); return m; }
+            old.Clear();
+            old.indexFormat = m.indexFormat;
+            old.SetVertices(m.vertices);
+            old.SetNormals(m.normals);
+            old.SetTangents(m.tangents);
+            old.SetColors(m.colors);
+            var uv = new List<Vector2>();
+            for (int ch = 0; ch < 2; ch++) { m.GetUVs(ch, uv); old.SetUVs(ch, uv); }
+            old.subMeshCount = m.subMeshCount;
+            for (int i = 0; i < m.subMeshCount; i++) old.SetTriangles(m.GetTriangles(i), i, false);
+            old.RecalculateBounds();
+            EditorUtility.SetDirty(old);
+            Object.DestroyImmediate(m);
+            return old;
+        }
+
         static GameObject Emit(Transform parent, string name, B.Builder b, Material[] mats, bool lightmapped, bool collide)
         {
             Mesh mesh = b.Build("RBI Rainy Tower " + name);
             if (lightmapped) Unwrapping.GenerateSecondaryUVSet(mesh);
-            mesh = B.Save(mesh);
+            mesh = SaveMesh(mesh);
             var go = new GameObject(name);
             go.transform.SetParent(parent, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -199,7 +237,11 @@ namespace RBI.RainyTower
             }
             finally { EditorUtility.ClearProgressBar(); }
             if (failed.Count > 0) EditorUtility.DisplayDialog("Rainy Tower Flat", "Built, except:\n\n" + string.Join("\n", failed) + "\n\nRun those parts again on their own from the menu.", "OK");
-            Selection.activeGameObject = Root().gameObject;
+            // Nothing selected: a selected world draws its orange outline through every wall.
+            Selection.activeGameObject = null;
+            int roots = 0;
+            foreach (GameObject r in UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects()) if (r.name == RootName) roots++;
+            if (roots > 1) Debug.LogWarning("[RBI Rainy Tower Flat] There are " + roots + " objects called " + RootName + " in the scene; the extra ones still hold parts this version doesn't build. Delete the ones you don't want.");
             Debug.Log("[RBI Rainy Tower Flat] Built the flat, the tower, the hill, the river, the viaduct, the RBI Tower and the rain. Bake the lighting next (Window > Rendering > Lighting).");
         }
 
@@ -448,7 +490,7 @@ namespace RBI.RainyTower
                 return new Color(k * (0.95f + 0.1f * N(px, py, 0.03f, 23)), k, k * 0.95f, 1);
             }, 256, 0.55f);
             Emit(part, "Hillside", b, new[] { grass }, false, true);
-            Done(part.gameObject, "The Hill: 520 x 400 m of wet grass falling 22 m from the tower to the flat riverside, and the far bank rising behind its quay. " +
+            Done(part.gameObject, "The Hill: 520 x 400 m of wet grass falling 14 m from the tower to the flat riverside, and the far bank rising behind its quay. " +
                                   "The road, pavements and lamps are the Street Details.");
         }
 
@@ -478,6 +520,8 @@ namespace RBI.RainyTower
                 {
                     float x = t.Item1, gy = GroundY(x, z) - 0.4f;
                     stack(CityRules.Tenement, new Vector3(x, gy, z), t.Item2, t.Item4, 12f, 40 + i * 4 + tn % 4, t.Item3);
+                    // A stone plinth under it, down into the slope, so its downhill end doesn't float.
+                    roofs.Box(Embankment, new Vector3(x, gy - 1.6f, z), new Vector3(12.3f, 3.4f, t.Item4 + 0.3f), false);
                     RoofClutter(roofs, glow, new Vector3(x, gy + CityRules.BuildingHeight(CityRules.Tenement, t.Item2), z), t.Item4, 40 + tn);
                     tn++;
                 }

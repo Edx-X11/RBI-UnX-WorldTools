@@ -1,8 +1,8 @@
 {
   "name": "com.edx-x11.rainytower",
   "displayName": "RBI Rainy Tower Flat",
-  "version": "1.0.0",
-  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.rainytower-1.0.0.zip",
+  "version": "1.0.1",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.rainytower-1.0.1.zip",
   "unity": "2022.3",
   "description": "Build the Rainy Tower flat, E_DX's cozy VRChat world: a Y2K bedroom on the tenth floor of a deck-access tower block on a rainy night, looking down the hill to a neon river. It builds the tower and its neighbours, the flat with rainy glass, blinds, posters and fairy lights, furniture you can sit on, UnX Room props, the UnX OS computer, a VideoRBI screen, the hillside street with sodium lamps, riverside shops, the neon river, a viaduct with its train, the RBI Tower on the far bank, a skyline and RBI Atmos rain. One button builds it all, or each part on its own. Find it in the RBI Hub (EDX Assets > RBI Hub).",
   "author": {
@@ -28,7 +28,7 @@
   ],
   "vpmDependencies": {
     "com.vrchat.worlds": ">=3.10.4",
-    "com.edx-x11.unxcity": ">=1.1.3",
+    "com.edx-x11.unxcity": ">=1.1.4",
     "com.edx-x11.unxroom": ">=1.0.5",
     "com.edx-x11.worldkit": ">=1.0.7",
     "com.edx-x11.unxos": ">=1.0.2",
