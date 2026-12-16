@@ -426,15 +426,16 @@ namespace RBI.UnX
                 Material cone = Plain("RBI Speaker", Night * 0.8f, 0.2f);
                 foreach (float x in new[] { -0.16f, 0.16f })
                 {
-                    var sp = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                    Object.DestroyImmediate(sp.GetComponent<Collider>());
-                    sp.name = "Speaker"; sp.transform.SetParent(root.transform, false);
+                    // A turned speaker: a rim, the cone dishing inwards and a dust cap (traced outside-right, so it faces out).
+                    var sp = MeshObject(root.transform, "Speaker", Save(Lathe("RBI Boombox Speaker", new[] {
+                        new Vector2(0.07f, -0.004f), new Vector2(0.07f, 0.006f), new Vector2(0.06f, 0.008f), new Vector2(0.05f, 0.002f),
+                        new Vector2(0.02f, -0.01f), new Vector2(0.018f, 0.004f), new Vector2(0.001f, 0.008f) }, 24, false)), cone);
                     sp.transform.localPosition = new Vector3(x, 0.11f, -0.066f);
-                    sp.transform.localRotation = Quaternion.Euler(90, 0, 0);
-                    sp.transform.localScale = new Vector3(0.14f, 0.005f, 0.14f);
-                    sp.GetComponent<Renderer>().sharedMaterial = cone;
+                    sp.transform.localRotation = Quaternion.Euler(-90, 0, 0);
                 }
-                Box(root.transform, "Handle", new Vector3(0, 0.27f, 0), new Vector3(0.36f, 0.02f, 0.03f), Plain("RBI Lamp Metal", Hex("#b8b0a8"), 0.75f, 0.9f));
+                Material chrome = Plain("RBI Lamp Metal", Hex("#b8b0a8"), 0.75f, 0.9f);
+                Box(root.transform, "Handle", new Vector3(0, 0.29f, 0), new Vector3(0.36f, 0.02f, 0.03f), chrome);
+                foreach (float x in new[] { -0.17f, 0.17f }) Box(root.transform, "Handle Post", new Vector3(x, 0.265f, 0), new Vector3(0.02f, 0.05f, 0.025f), chrome);
                 var lcd = GameObject.CreatePrimitive(PrimitiveType.Quad);
                 Object.DestroyImmediate(lcd.GetComponent<Collider>());
                 lcd.name = "Display"; lcd.transform.SetParent(root.transform, false);

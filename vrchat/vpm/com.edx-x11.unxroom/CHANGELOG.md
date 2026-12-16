@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.4 (2026-12-16)
+
+- Boombox: turned speakers (a rim, a cone dishing inwards and a dust cap) instead of flat discs, and the chrome handle stands on two posts.
+
 ## 1.0.3 (2026-12-16)
 
 - CRT TV and CRT Monitor: the tube housing behind the cabinet tapers back, as on a real set, instead of being a smaller box.
