@@ -337,7 +337,7 @@ namespace RBI.RainyTower
             // Blinds over the window (UnX Room): they need the window's size, so a placeholder stands in for it while they're made.
             var holder = new GameObject("Window Size");
             holder.transform.SetParent(part, false);
-            holder.transform.localPosition = new Vector3(mid, WinSill, z0 + 0.06f);
+            holder.transform.localPosition = new Vector3(mid, (WinSill + WinTop) * 0.5f, z0 + 0.06f);   // UnX Room hangs blinds from the top of the size it's given, measured from its centre
             holder.transform.localRotation = Quaternion.Euler(0f, 180f, 0f);
             holder.transform.localScale = new Vector3(WinX1 - WinX0 - 0.1f, WinTop - WinSill, 1f);
             Selection.activeTransform = holder.transform;
@@ -457,17 +457,34 @@ namespace RBI.RainyTower
         }
 
         /// The hill: from the tower's foot down to the river, with a street of terraces and sodium lamps.
+        /// The hill's height with no lumps: down to the flat riverside at FlatGroundZ, flat to the far bank's quay, then rising.
+        static float BaseY(float z)
+        {
+            if (z > -20f) return 0f;
+            if (z < -256f) return Mathf.Lerp(RiverY + 2f, RiverY + 8f, Mathf.InverseLerp(-256f, -330f, z));
+            return Mathf.Lerp(0f, RiverY + 2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-20f, FlatGroundZ, z)));
+        }
+
         public static float GroundY(float x, float z)
         {
             if (z > -20f) return 0f;
-            // Down the hill to the flat riverside at FlatGroundZ, flat to the far bank's quay, then rising behind it.
-            float y = Mathf.Lerp(0f, RiverY + 2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-20f, FlatGroundZ, z)));
-            if (z < -256f) y = Mathf.Lerp(RiverY + 2f, RiverY + 8f, Mathf.InverseLerp(-256f, -330f, z));
-            // Lumps in the grass: none on the riverside flats, the quay or under the road and its pavements.
+            float y = BaseY(z);
+            // Lumps in the grass: none on the riverside flats or the quay.
             float amp = 1.6f * Mathf.Clamp01(-(z + 20f) / 30f);
             if (z < -150f) amp *= z > FlatGroundZ ? (z - FlatGroundZ) / 10f : z < -270f ? Mathf.Clamp01((-270f - z) / 20f) : 0f;
-            if (z > FlatGroundZ - 20f) amp *= Mathf.SmoothStep(0f, 1f, (Mathf.Abs(x - RoadX(z)) - 10f) / 10f);
-            return y + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * amp;
+            y += (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * amp;
+            // Along the road the ground takes the road's own height across its whole width (the road crosses the slope at an
+            // angle where it bends, so the plain hill would rise through one side of it and drop away from the other).
+            if (z < -6f && z > RiverStreetZ - 12f)
+            {
+                float zp = z;
+                for (int i = 0; i < 5; i++) zp = z + (x - RoadX(zp)) * 0.42f * Mathf.Cos(zp * 0.03f);   // nearest point on the road's centre line
+                zp = Mathf.Clamp(zp, RiverStreetZ, -14f);
+                float dd = new Vector2(x - RoadX(zp), z - zp).magnitude;
+                float w = 1f - Mathf.SmoothStep(0f, 1f, (dd - 9f) / 7f);
+                y = Mathf.Lerp(y, BaseY(zp) - 0.04f, w);
+            }
+            return y;
         }
 
         [MenuItem(Menu + "The Hill", false, 30)]
