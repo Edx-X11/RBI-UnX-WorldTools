@@ -4,6 +4,11 @@
 
 - The zebra crossing's stripes and the puddles follow the road down the slope instead of lying level and half-sinking into it.
 
+## 1.0.3 (2026-12-16)
+
+- The blinds hang from the top of the window (they started halfway down and covered the radiator).
+- The ground along the road takes the road's height across its whole width, so grass no longer rises through the road (and the zebra crossing) where it bends across the slope. Rebuild The Hill and Street Details.
+
 ## 1.0.2 (2026-12-16)
 
 - The viaduct is shifted so the road passes under one of its arches instead of into a pier; the pavements narrow between the piers and no tree stands under it.
