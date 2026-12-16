@@ -515,8 +515,8 @@ namespace RBI.RainyTower
                     Vector3 a = new Vector3(x, GroundY(x, z), z), bb = new Vector3(x + S, GroundY(x + S, z), z), c = new Vector3(x + S, GroundY(x + S, z - S), z - S), d = new Vector3(x, GroundY(x, z - S), z - S);
                     if (z < RiverZ + 16f && z > FarBankZ + 22f) continue;   // the river's bed is the river
                     Vector3 n = Vector3.Cross(c - a, bb - a).normalized; if (n.y < 0) n = -n;
-                    bool road = Mathf.Abs(x - (-18f + 14f * Mathf.Sin(z * 0.03f))) < 5f && z < -20f && z > RiverZ + 16f;
-                    b.Poly4(road ? 1 : 0, a, bb, c, d, n);
+                    bool onRoad = Mathf.Abs(x - (-18f + 14f * Mathf.Sin(z * 0.03f))) < 5f && z < -20f && z > RiverZ + 16f;
+                    b.Poly4(onRoad ? 1 : 0, a, bb, c, d, n);
                 }
             Material grass = B.Textured("RBI Rainy Tower Wet Grass", new Color(0.16f, 0.2f, 0.14f), "gravel", 0.35f);
             Material road = B.Textured("RBI Rainy Tower Wet Road", new Color(0.12f, 0.11f, 0.12f), "concrete", 0.85f);
