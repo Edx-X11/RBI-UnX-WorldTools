@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.0.5 (2026-12-16)
+
+- Fish Tank: water on both ends now, not only the right, so it looks filled from either side. The water faces the front (its -z side): turn that side to the room.
+
 ## 1.0.4 (2026-12-16)
 
 - Boombox: turned speakers (a rim, a cone dishing inwards and a dust cap) instead of flat discs, and the chrome handle stands on two posts.
