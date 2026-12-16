@@ -556,15 +556,15 @@ namespace RBI.Harborlight
             p.transform.SetParent(parent, false);
             p.transform.localPosition = pos;
             p.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            // VideoRBI puts the Lounge's controls just under the screen, which here is inside the credenza: stand them on
-            // its top instead, near the front edge, tipped back a little so they read from the sofa.
+            // VideoRBI puts the Lounge's controls just under the screen, which here is inside the credenza: lay them on its
+            // top instead, near the front edge and tipped well back, so they stay below the screen and read from the sofa.
             foreach (MonoBehaviour mb in p.GetComponentsInChildren<MonoBehaviour>(true))
             {
                 if (mb == null || mb.GetType().Name != "PlayerControls") continue;
                 GameObject root = PrefabUtility.GetNearestPrefabInstanceRoot(mb.gameObject);
                 Transform c = root != null && root != p ? root.transform : mb.transform;
-                c.localPosition = new Vector3(0f, LoungeConsoleTop + 0.12f, -0.36f);
-                c.localRotation = Quaternion.Euler(25f, 0f, 0f);
+                c.localPosition = new Vector3(0f, LoungeConsoleTop + 0.01f, -0.3f);
+                c.localRotation = Quaternion.Euler(40f, 0f, 0f);
                 break;
             }
             return p;
@@ -639,7 +639,7 @@ namespace RBI.Harborlight
             Multi f, g;
             Transform part = RoomRoot("Media Lounge Interior", p, out f, out g);
             float hx = (p.x1 - p.x0) * 0.5f - WallT, hz = (p.z1 - p.z0) * 0.5f - WallT, ceil = p.wallTop;
-            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f });
+            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f }, new[] { 0.4f - 0.66f, 0.4f, 0.4f + 0.66f });
             GameObject toLobby = Door(f, part, "Lobby", -1.35f, -hz, m), toBed = Door(f, part, "Bedroom", 1.35f, -hz, m);
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.1f), 0f);
 
@@ -651,8 +651,8 @@ namespace RBI.Harborlight
                     f.Use(m.walnut).Box(new Vector3(0f, 0.5f, 0f), new Vector3(0.26f, 1.0f, 0.24f));
                     f.Use(m.iron).Box(new Vector3(0.131f, 0.55f, 0f), new Vector3(0.004f, 0.8f, 0.2f));
                 });
-            g.Use(m.glowBias).Box(new Vector3(-hx + 0.03f, 1.42f, 0.4f), new Vector3(0.02f, 1.5f, 2.6f));
-            GameObject tv = VideoRBILounge(part, new Vector3(-hx + 0.06f, 0f, 0.4f), -90f);
+            // The TV hangs 12 cm off the wall, clear of the wainscot rail; its rose bias light is a lamp behind it, not a panel.
+            GameObject tv = VideoRBILounge(part, new Vector3(-hx + 0.12f, 0f, 0.4f), -90f);
             if (tv == null)
             {
                 f.Use(m.iron).Box(new Vector3(-hx + 0.05f, 1.42f, 0.4f), new Vector3(0.06f, 1.34f, 2.36f));
