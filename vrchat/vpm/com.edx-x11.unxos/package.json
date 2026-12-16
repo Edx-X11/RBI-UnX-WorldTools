@@ -1,8 +1,8 @@
 {
   "name": "com.edx-x11.unxos",
   "displayName": "RBI UnX OS",
-  "version": "1.0.1",
-  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxos-1.0.1.zip",
+  "version": "1.0.2",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxos-1.0.2.zip",
   "unity": "2022.3",
   "description": "A computer that runs inside VRChat, by E_DX, for the Rainy Tower flat. It boots to an E_DX Rose desktop with apps: Notes you write in the editor, Photos, Music for the UnX Room boombox, Weather and Clock from RBI Atmos, Sticky Notes that players leave and that come back when they visit again, Noughts & Crosses and a Daily Guess. Eight original screensavers. Every app can also stand in the world as its own panel (a pinboard, a photo frame, a remote, a wall clock), sharing its content with the computer, and an open app can pop out of the screen. Synced for everyone. Find it in the RBI Hub (EDX Assets > RBI Hub).",
   "author": { "name": "Maddie/Matta (E_DX)", "url": "https://maddie.etworks.xyz/" },

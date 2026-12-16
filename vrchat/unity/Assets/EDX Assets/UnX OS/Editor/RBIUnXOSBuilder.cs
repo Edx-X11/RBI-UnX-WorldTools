@@ -39,6 +39,57 @@ namespace RBI.UnXOS
 
         private static void Folders() { if (!AssetDatabase.IsValidFolder(Gen)) AssetDatabase.CreateFolder(Folder, "Generated"); }
 
+        /// Adds a box that tapers from a front face (fw × fh at z0) to a back face (bw × bh at z1), centred on (0, yc), to the
+        /// lists: six faces wound outwards (Unity draws the clockwise side), flat-shaded, with lightmap-friendly separate faces.
+        private static void Taper(List<Vector3> v, List<Vector3> n, List<int> t, float fw, float fh, float bw, float bh, float z0, float z1, float yc)
+        {
+            Vector3 F(float sx, float sy) { return new Vector3(sx * fw / 2, yc + sy * fh / 2, z0); }
+            Vector3 B(float sx, float sy) { return new Vector3(sx * bw / 2, yc + sy * bh / 2, z1); }
+            var quads = new[]
+            {
+                new[] { F(-1, -1), F(1, -1), F(1, 1), F(-1, 1) }, new[] { B(1, -1), B(-1, -1), B(-1, 1), B(1, 1) },
+                new[] { F(-1, 1), F(1, 1), B(1, 1), B(-1, 1) }, new[] { B(-1, -1), B(1, -1), F(1, -1), F(-1, -1) },
+                new[] { F(1, -1), B(1, -1), B(1, 1), F(1, 1) }, new[] { B(-1, -1), F(-1, -1), F(-1, 1), B(-1, 1) },
+            };
+            Vector3 centre = new Vector3(0f, yc, (z0 + z1) * 0.5f);
+            foreach (var q in quads)
+            {
+                int s0 = v.Count;
+                Vector3 fn = Vector3.Cross(q[1] - q[0], q[2] - q[0]).normalized;
+                bool flip = Vector3.Dot(fn, (q[0] + q[2]) * 0.5f - centre) < 0f;
+                if (flip) fn = -fn;
+                foreach (Vector3 p in q) { v.Add(p); n.Add(fn); }
+                if (!flip) t.AddRange(new[] { s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3 });
+                else t.AddRange(new[] { s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2 });
+            }
+        }
+
+        private static Mesh SaveMesh(string name, List<Vector3> v, List<Vector3> n, List<int> t)
+        {
+            Folders();
+            string path = Gen + "/" + name + ".asset";
+            var m = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool fresh = m == null;
+            if (fresh) m = new Mesh { name = name };
+            m.Clear();
+            m.SetVertices(v); m.SetNormals(n); m.SetTriangles(t, 0);
+            var uv = new List<Vector2>(); foreach (Vector3 p in v) uv.Add(new Vector2(p.x + p.z, p.y));
+            m.SetUVs(0, uv);
+            m.RecalculateBounds();
+            Unwrapping.GenerateSecondaryUVSet(m);
+            if (fresh) AssetDatabase.CreateAsset(m, path); else EditorUtility.SetDirty(m);
+            return m;
+        }
+
+        private static GameObject Modelled(Transform parent, string name, Mesh mesh, Material mat)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(parent, false);
+            go.AddComponent<MeshFilter>().sharedMesh = mesh;
+            go.AddComponent<MeshRenderer>().sharedMaterial = mat;
+            return go;
+        }
+
         private static Vector3 Here() { return SceneView.lastActiveSceneView != null ? SceneView.lastActiveSceneView.pivot : Vector3.zero; }
 
         private static Material Mat(string name, string shader, Action<Material> setup = null)
@@ -385,15 +436,15 @@ namespace RBI.UnXOS
 
             // A chunky Y2K monitor: see-through Rose shell, a dark bezel, the screen.
             const float W = 0.48f, H = 0.36f;
-            var shell = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            shell.name = "Monitor"; shell.transform.SetParent(root.transform, false);
-            shell.transform.localPosition = new Vector3(0, 0.3f, 0.16f); shell.transform.localScale = new Vector3(W + 0.08f, H + 0.08f, 0.34f);
-            shell.GetComponent<Renderer>().sharedMaterial = Shell(Rose, "Rose");
-            var stand = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            stand.name = "Stand"; stand.transform.SetParent(root.transform, false);
-            stand.transform.localPosition = new Vector3(0, 0.05f, 0.16f); stand.transform.localScale = new Vector3(0.24f, 0.1f, 0.2f);
-            Object.DestroyImmediate(stand.GetComponent<Collider>());
-            stand.GetComponent<Renderer>().sharedMaterial = Shell(Rose, "Rose");
+            // Modelled as in Harborlight Loft: a cabinet round the screen, the tube housing tapering back, a neck and a foot.
+            var mv = new List<Vector3>(); var mn = new List<Vector3>(); var mt = new List<int>();
+            Taper(mv, mn, mt, W + 0.08f, H + 0.08f, W + 0.08f, H + 0.08f, -0.01f, 0.09f, 0.3f);
+            Taper(mv, mn, mt, W + 0.02f, H + 0.02f, W * 0.55f, H * 0.55f, 0.09f, 0.34f, 0.31f);
+            Taper(mv, mn, mt, 0.1f, 0.12f, 0.1f, 0.12f, 0.1f, 0.2f, 0.1f);
+            Taper(mv, mn, mt, 0.3f, 0.04f, 0.3f, 0.04f, 0.02f, 0.3f, 0.02f);
+            var shell = Modelled(root.transform, "Monitor", SaveMesh("RBI OS Monitor", mv, mn, mt), Shell(Rose, "Rose"));
+            var mc = shell.AddComponent<BoxCollider>();
+            mc.center = new Vector3(0f, 0.3f, 0.16f); mc.size = new Vector3(W + 0.08f, H + 0.08f, 0.34f);
 
             var art = GameObject.CreatePrimitive(PrimitiveType.Quad);
             art.name = "Screen Art"; art.transform.SetParent(root.transform, false);
@@ -497,10 +548,18 @@ namespace RBI.UnXOS
 
             if (frame == FramePlastic || frame == FrameCRT)
             {
-                var back = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                back.name = "Frame"; back.transform.SetParent(root.transform, false);
-                back.transform.localPosition = new Vector3(0, 0, frame == FrameCRT ? 0.12f : 0.015f);
-                back.transform.localScale = new Vector3(width + 0.05f, height + 0.05f, frame == FrameCRT ? 0.24f : 0.025f);
+                // A plastic frame, or for CRT a cabinet with the tube housing tapering back.
+                var fv = new List<Vector3>(); var fnn = new List<Vector3>(); var ft = new List<int>();
+                if (frame == FrameCRT)
+                {
+                    Taper(fv, fnn, ft, width + 0.05f, height + 0.05f, width + 0.05f, height + 0.05f, 0f, 0.07f, 0f);
+                    Taper(fv, fnn, ft, width, height, width * 0.55f, height * 0.55f, 0.07f, 0.26f, 0f);
+                }
+                else Taper(fv, fnn, ft, width + 0.05f, height + 0.05f, width + 0.05f, height + 0.05f, 0.0025f, 0.0275f, 0f);
+                var back = Modelled(root.transform, "Frame", SaveMesh("RBI OS Frame " + (frame == FrameCRT ? "CRT " : "") + width.ToString("0.00") + "x" + height.ToString("0.00"), fv, fnn, ft), null);
+                var bc = back.AddComponent<BoxCollider>();
+                bc.center = new Vector3(0, 0, frame == FrameCRT ? 0.12f : 0.015f);
+                bc.size = new Vector3(width + 0.05f, height + 0.05f, frame == FrameCRT ? 0.24f : 0.025f);
                 back.GetComponent<Renderer>().sharedMaterial = frame == FrameCRT
                     ? Mat("RBI OS CRT Bezel", "Standard", m => { m.color = Hex("#2a2730"); m.SetFloat("_Glossiness", 0.5f); })
                     : Shell(AppColours[app], AppNames[app]);
