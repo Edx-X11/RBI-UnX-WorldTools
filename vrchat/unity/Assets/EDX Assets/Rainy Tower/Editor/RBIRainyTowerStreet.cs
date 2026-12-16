@@ -42,7 +42,7 @@ namespace RBI.RainyTower
                 B.Textured("RBI Rainy Tower Embankment", new Color(0.36f, 0.33f, 0.34f), "stone", 0.55f),
                 B.Textured("RBI Rainy Tower Copestone", new Color(0.5f, 0.48f, 0.47f), "stone", 0.65f),
                 B.Plain("RBI Rainy Tower Weed", new Color(0.08f, 0.14f, 0.08f), 0.6f),
-                B.Plain("RBI Rainy Tower Puddle", new Color(0.05f, 0.05f, 0.07f), 0.98f, 0.2f),
+                B.Plain("RBI Rainy Tower Puddle", new Color(0.14f, 0.14f, 0.18f), 0.96f, 0.1f),
                 B.Plain("RBI Rainy Tower Car Red", new Color(0.55f, 0.07f, 0.1f), 0.85f, 0.4f),
                 B.Plain("RBI Rainy Tower Car Blue", new Color(0.12f, 0.2f, 0.42f), 0.85f, 0.4f),
                 B.Plain("RBI Rainy Tower Car Silver", new Color(0.6f, 0.6f, 0.62f), 0.85f, 0.6f),
@@ -125,13 +125,16 @@ namespace RBI.RainyTower
             float ry = RiverY + 2f + lift;
             const float RX0 = -150f, RX1 = 150f;
             b.Poly4(Asphalt, new Vector3(RX0, ry, RiverStreetZ + 5f), new Vector3(RX1, ry, RiverStreetZ + 5f), new Vector3(RX1, ry, RiverStreetZ - 5f), new Vector3(RX0, ry, RiverStreetZ - 5f), Vector3.up);
+            float jx = RoadX(RiverStreetZ + 4f);   // where the hill road joins: no kerb or pavement across its mouth
             foreach (float s in new[] { -1f, 1f })
+            foreach (var run in s > 0f ? new[] { (RX0, jx - half), (jx + half, RX1) } : new[] { (RX0, RX1) })
             {
+                float xa = run.Item1, xb = run.Item2;
                 float zi = RiverStreetZ + s * 5f, zo = RiverStreetZ + s * (5f + pave);
-                b.Poly4(Kerb, new Vector3(RX0, ry, zi), new Vector3(RX1, ry, zi), new Vector3(RX1, ry + kerbH, zi), new Vector3(RX0, ry + kerbH, zi), new Vector3(0, 0, -s));
-                b.Poly4(Paving, new Vector3(RX0, ry + kerbH, zi), new Vector3(RX1, ry + kerbH, zi), new Vector3(RX1, ry + kerbH, zo), new Vector3(RX0, ry + kerbH, zo), Vector3.up);
+                b.Poly4(Kerb, new Vector3(xa, ry, zi), new Vector3(xb, ry, zi), new Vector3(xb, ry + kerbH, zi), new Vector3(xa, ry + kerbH, zi), new Vector3(0, 0, -s));
+                b.Poly4(Paving, new Vector3(xa, ry + kerbH, zi), new Vector3(xb, ry + kerbH, zi), new Vector3(xb, ry + kerbH, zo), new Vector3(xa, ry + kerbH, zo), Vector3.up);
                 foreach (float off in new[] { 0.25f, 0.4f })
-                    b.Poly4(YellowPaint, new Vector3(RX0, ry + 0.005f, zi - s * off - 0.05f), new Vector3(RX1, ry + 0.005f, zi - s * off - 0.05f), new Vector3(RX1, ry + 0.005f, zi - s * off + 0.05f), new Vector3(RX0, ry + 0.005f, zi - s * off + 0.05f), Vector3.up);
+                    b.Poly4(YellowPaint, new Vector3(xa, ry + 0.005f, zi - s * off - 0.05f), new Vector3(xb, ry + 0.005f, zi - s * off - 0.05f), new Vector3(xb, ry + 0.005f, zi - s * off + 0.05f), new Vector3(xa, ry + 0.005f, zi - s * off + 0.05f), Vector3.up);
             }
             for (float x = RX0; x < RX1; x += 9f)
                 b.Poly4(WhitePaint, new Vector3(x, ry + 0.006f, RiverStreetZ - 0.07f), new Vector3(x + 3f, ry + 0.006f, RiverStreetZ - 0.07f), new Vector3(x + 3f, ry + 0.006f, RiverStreetZ + 0.07f), new Vector3(x, ry + 0.006f, RiverStreetZ + 0.07f), Vector3.up);
@@ -201,11 +204,11 @@ namespace RBI.RainyTower
             {
                 int k = (int)(H(71, i) * (cs.Count - 1));
                 Vector3 c = cs[k], s = ss[k];
-                float off = (H(72, i) - 0.5f) * 2f * (half + pave * 0.8f);
+                float off = (H(72, i) - 0.5f) * 2f * (half - 0.8f);   // on the road, not the pavements
                 Vector3 p = c + s * off + Vector3.up * (Mathf.Abs(off) > half ? kerbH + 0.006f : 0.006f);
                 Vector3 along = (cs[Mathf.Min(cs.Count - 1, k + 1)] - cs[Mathf.Max(0, k - 1)]).normalized;
                 Vector3 up = Vector3.Cross(along, s).normalized; if (up.y < 0f) up = -up;   // the road's own up, tilted with the slope
-                Blob(b, Puddle, Matrix4x4.TRS(p, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, H(73, i) * 180f, 0f), Vector3.one), new Vector3(0.6f + 1.6f * H(74, i), 0.002f, 0.4f + 1.0f * H(75, i)), d => 0.15f * Mathf.Sin(Mathf.Atan2(d.z, d.x) * 3f + i), 16, 4);
+                Blob(b, Puddle, Matrix4x4.TRS(p, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, H(73, i) * 180f, 0f), Vector3.one), new Vector3(0.4f + 0.9f * H(74, i), 0.002f, 0.3f + 0.6f * H(75, i)), d => 0.15f * Mathf.Sin(Mathf.Atan2(d.z, d.x) * 3f + i), 16, 4);
             }
 
             // --- Bare street trees in grilles on the pavements.

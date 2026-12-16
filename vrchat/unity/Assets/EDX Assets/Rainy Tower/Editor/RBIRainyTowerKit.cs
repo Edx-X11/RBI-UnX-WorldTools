@@ -37,12 +37,16 @@ namespace RBI.RainyTower
                     b.N.Add(n.sqrMagnitude > 1e-10f ? n.normalized : Vector3.up);
                     b.UV.Add(uv(i, j)); b.UV2.Add(Vector2.zero); b.C.Add(Color.white);
                 }
+            // Both triangles of a quad face the same way, chosen from the whole quad (choosing per triangle near a sharp
+            // profile corner could flip every other one: a sawtooth).
             for (int j = 0; j < nv; j++)
                 for (int i = 0; i < nu; i++)
                 {
-                    int a = s + j * (nu + 1) + i, c = a + nu + 2;
-                    Tri(b, sub, a, a + 1, c);
-                    Tri(b, sub, a, c, a + nu + 1);
+                    int a = s + j * (nu + 1) + i, c = a + nu + 2, d = a + nu + 1;
+                    Vector3 f = Vector3.Cross(b.V[a + 1] - b.V[a], b.V[c] - b.V[a]) + Vector3.Cross(b.V[c] - b.V[a], b.V[d] - b.V[a]);
+                    Vector3 n = b.N[a] + b.N[a + 1] + b.N[c] + b.N[d];
+                    if (Vector3.Dot(f, n) >= 0f) b.T[sub].AddRange(new[] { a, a + 1, c, a, c, d });
+                    else b.T[sub].AddRange(new[] { a, c, a + 1, a, d, c });
                 }
         }
 
@@ -123,21 +127,30 @@ namespace RBI.RainyTower
 
         /// A turned shape round the y axis from a profile of (radius, height) points. Trace it with the visible side on the
         /// right: upwards for an outside, downwards for an inside.
-        static void Lathe(B.Builder b, int sub, Matrix4x4 m, Vector2[] profile, int sides = 16, bool capTop = false, bool capBottom = false)
+        static void Lathe(B.Builder b, int sub, Matrix4x4 m, Vector2[] profile, int sides = 16, bool capTop = false, bool capBottom = false, bool twoSided = false)
         {
+            // Each segment of the profile is its own band, so a sharp corner (a rim, a lip) stays sharp and every band's
+            // normals face the right way.
+            for (int k = 0; k + 1 < profile.Length; k++)
+            {
+                Vector2 p0 = profile[k], p1 = profile[k + 1], d = p1 - p0;
+                if (d.sqrMagnitude < 1e-12f) continue;
+                for (int side = 0; side < (twoSided ? 2 : 1); side++)
+                {
+                    float flip = side == 0 ? 1f : -1f;
+                    Surface(b, sub, m, sides, 1, (u, v) =>
+                    {
+                        Vector2 p = Vector2.Lerp(p0, p1, v); float a = u * Mathf.PI * 2f;
+                        return new Vector3(Mathf.Cos(a) * p.x, p.y, Mathf.Sin(a) * p.x);
+                    }, (u, v) =>
+                    {
+                        // The profile's normal: to the right of the way it is traced (up an outside faces out).
+                        float a = u * Mathf.PI * 2f;
+                        return new Vector3(Mathf.Cos(a) * d.y, -d.x, Mathf.Sin(a) * d.y) * flip;
+                    }, new Vector2(1f, 1f));
+                }
+            }
             int n = profile.Length - 1;
-            Surface(b, sub, m, sides, n, (u, v) =>
-            {
-                float t = v * n; int i = Mathf.Min(n - 1, Mathf.FloorToInt(t)); Vector2 p = Vector2.Lerp(profile[i], profile[i + 1], t - i);
-                float a = u * Mathf.PI * 2f;
-                return new Vector3(Mathf.Cos(a) * p.x, p.y, Mathf.Sin(a) * p.x);
-            }, (u, v) =>
-            {
-                // The profile's own normal: to the right of the way it is traced (up the outside faces out, down the inside faces in).
-                float t = v * n; int i = Mathf.Min(n - 1, Mathf.FloorToInt(t)); Vector2 d = profile[i + 1] - profile[i];
-                float a = u * Mathf.PI * 2f;
-                return new Vector3(Mathf.Cos(a) * d.y, -d.x, Mathf.Sin(a) * d.y);
-            }, new Vector2(1f, 1f));
             if (capTop) Disc(b, sub, m, new Vector3(0, profile[n].y, 0), profile[n].x, Vector3.up, sides);
             if (capBottom) Disc(b, sub, m, new Vector3(0, profile[0].y, 0), profile[0].x, Vector3.down, sides);
         }

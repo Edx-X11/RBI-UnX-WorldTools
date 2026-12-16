@@ -49,7 +49,7 @@ namespace RBI.RainyTower
                 B.Glow("Rainy Tower Fairy Warm", new Color(1f, 0.62f, 0.25f), 1.5f), B.Glow("Rainy Tower Fairy Pink", Neon, 1.6f), B.Glow("Rainy Tower Fairy Teal", Haze, 1.6f),
                 B.Glow("Rainy Tower LED Violet", new Color(0.55f, 0.3f, 1f), 1.8f), B.Glow("Rainy Tower LED Green", new Color(0.3f, 1f, 0.5f), 2.5f),
                 B.Glow("Rainy Tower LED Red", new Color(1f, 0.15f, 0.2f), 2.5f), B.Glow("Rainy Tower Glow Stars", new Color(0.7f, 1f, 0.75f), 1.4f),
-                B.Glow("Rainy Tower Lantern Paper", new Color(1f, 0.7f, 0.45f), 0.55f), B.Glow("Rainy Tower Phone Screen", new Color(0.6f, 0.8f, 1f), 1.5f),
+                B.Glow("Rainy Tower Lantern Paper", new Color(1f, 0.72f, 0.48f), 1.1f), B.Glow("Rainy Tower Phone Screen", new Color(0.6f, 0.8f, 1f), 1.5f),
             };
         }
 
@@ -139,7 +139,8 @@ namespace RBI.RainyTower
                     b.Box(r == 4 && k == 0 ? RosePlastic : WhiteLam, kb + new Vector3(-0.055f + r * 0.026f, 0.014f + r * 0.0018f, r == 0 ? 0f : kz), new Vector3(0.022f, 0.009f, w));
                 }
             RoundBox(b, RosePlastic, At(new Vector3(dxx - 0.15f, 0.759f, dz - 0.33f)), new Vector3(0.22f, 0.004f, 0.25f), 0.002f, 1);
-            Blob(b, DarkPlastic, At(new Vector3(dxx - 0.17f, 0.775f, dz - 0.33f)), new Vector3(0.032f, 0.016f, 0.05f), d => d.y > 0f ? 0.1f * d.z : 0f, 12, 8);
+            Blob(b, WhiteLam, At(new Vector3(dxx - 0.17f, 0.775f, dz - 0.33f)), new Vector3(0.032f, 0.017f, 0.05f), d => (d.y > 0f ? 0.12f * d.z : 0f) + (d.y < -0.5f ? -0.4f * (-d.y - 0.5f) : 0f), 14, 10);
+            b.Cyl(DarkPlastic, new Vector3(dxx - 0.17f, 0.791f, dz - 0.345f), Vector3.right, 0.005f, 0.003f, 8);
             Tube(b, DarkPlastic, Matrix4x4.identity, new[] { new Vector3(dxx - 0.13f, 0.77f, dz - 0.33f), new Vector3(dxx - 0.05f, 0.765f, dz - 0.3f), new Vector3(dxx + 0.12f, 0.765f, dz - 0.1f) }, 0.0025f, 5);
             // Speakers either side of the monitor, cones facing the chair (-x).
             foreach (float sz in new[] { -0.32f, 0.52f })
@@ -157,16 +158,16 @@ namespace RBI.RainyTower
             Tube(b, Chrome, Matrix4x4.identity, new[] { lb + Vector3.up * 0.03f, elbow }, 0.008f, 6);
             Tube(b, Chrome, Matrix4x4.identity, new[] { elbow, head }, 0.008f, 6);
             Blob(b, Chrome, At(elbow), Vector3.one * 0.014f, null, 8, 6);
-            Lathe(b, RosePlastic, At(head, 30f, 0f, 120f), new[] { new Vector2(0.07f, -0.09f), new Vector2(0.03f, 0.0f), new Vector2(0.02f, 0.03f) }, 16, true);
-            Lathe(b, Radiator, At(head, 30f, 0f, 120f), new[] { new Vector2(0.02f, 0.03f), new Vector2(0.03f, 0.0f), new Vector2(0.069f, -0.09f) }, 16);
+            Lathe(b, RosePlastic, At(head, 30f, 0f, 120f), new[] { new Vector2(0.07f, -0.09f), new Vector2(0.03f, 0.0f), new Vector2(0.02f, 0.03f) }, 16, true, false, true);
             Blob(g, GWarm, At(head + new Vector3(-0.05f, -0.035f, 0.01f)), Vector3.one * 0.022f, null, 10, 6);
             // Mug with a handle, pen pot with pens, sticky notes on the wall.
             Vector3 mug = new Vector3(dxx - 0.05f, 0.758f, dz + 0.35f);
             Lathe(b, Ceramic, At(mug), new[] { new Vector2(0.035f, 0f), new Vector2(0.04f, 0.005f), new Vector2(0.04f, 0.09f), new Vector2(0.036f, 0.09f), new Vector2(0.034f, 0.02f) }, 14, false, true);
+            Disc(b, Ceramic, At(mug), new Vector3(0f, 0.02f, 0f), 0.034f, Vector3.up, 14);
             Disc(b, DarkMetal, At(mug), new Vector3(0f, 0.075f, 0f), 0.035f, Vector3.up, 14);
             Tube(b, Ceramic, At(mug), new[] { new Vector3(0.04f, 0.07f, 0f), new Vector3(0.065f, 0.065f, 0f), new Vector3(0.068f, 0.04f, 0f), new Vector3(0.06f, 0.02f, 0f), new Vector3(0.039f, 0.02f, 0f) }, 0.007f, 6);
             Vector3 pot = new Vector3(dxx + 0.2f, 0.758f, dz + 0.15f);
-            Lathe(b, HazePlastic, At(pot), new[] { new Vector2(0.035f, 0f), new Vector2(0.037f, 0.11f) }, 12, false, true);
+            Lathe(b, HazePlastic, At(pot), new[] { new Vector2(0.035f, 0f), new Vector2(0.037f, 0.11f) }, 12, false, true, true);
             for (int i = 0; i < 5; i++)
             {
                 float a = i * 1.3f;
@@ -358,10 +359,24 @@ namespace RBI.RainyTower
             float dx = x1 - 0.75f;
             RoundBox(b, Oak, At(new Vector3(2.25f, 1.65f, z1 - 0.012f)), new Vector3(0.5f, 0.07f, 0.024f), 0.006f);
             for (int i = 0; i < 3; i++) Tube(b, Chrome, Matrix4x4.identity, new[] { new Vector3(2.07f + i * 0.18f, 1.65f, z1 - 0.025f), new Vector3(2.07f + i * 0.18f, 1.66f, z1 - 0.08f), new Vector3(2.07f + i * 0.18f, 1.7f, z1 - 0.09f) }, 0.006f, 6);
-            Blob(b, Duvet, At(new Vector3(2.07f, 1.32f, z1 - 0.09f)), new Vector3(0.2f, 0.34f, 0.06f), d => 0.12f * Mathf.Sin(d.x * 8f + d.y * 3f) - (d.y > 0.7f ? 0.5f * (d.y - 0.7f) : 0f), 18, 12);
-            Blob(b, Teal, At(new Vector3(2.43f, 1.42f, z1 - 0.1f)), new Vector3(0.14f, 0.18f, 0.07f), d => d.y > 0.6f ? -0.3f * (d.y - 0.6f) : 0f, 14, 10);
-            Tube(b, DarkPlastic, Matrix4x4.identity, Sag(new Vector3(2.38f, 1.68f, z1 - 0.09f), new Vector3(2.48f, 1.68f, z1 - 0.09f), -0.08f, 6), 0.008f, 5);
-            Lathe(b, WhiteLam, At(new Vector3(2.35f, 0f, z1 - 0.4f)), new[] { new Vector2(0.17f, 0f), new Vector2(0.2f, 0.42f), new Vector2(0.21f, 0.44f) }, 16, false, true);
+            // A hoodie hanging by its hood: body, pocket, cuffed sleeves down the sides, drawstrings.
+            Vector3 hd = new Vector3(2.07f, 1.62f, z1 - 0.08f);
+            Blob(b, Duvet, At(hd + new Vector3(0, -0.02f, 0.02f)), new Vector3(0.11f, 0.08f, 0.04f), null, 12, 8);
+            RoundBox(b, Duvet, At(hd + new Vector3(0, -0.36f, 0f), 0f, 0f, 2f), new Vector3(0.44f, 0.6f, 0.07f), 0.035f, 2);
+            RoundBox(b, Duvet, At(hd + new Vector3(0, -0.52f, -0.04f)), new Vector3(0.26f, 0.13f, 0.012f), 0.01f, 1);
+            foreach (float sx in new[] { -1f, 1f })
+            {
+                Tube(b, Duvet, Matrix4x4.identity, new[] { hd + new Vector3(sx * 0.2f, -0.1f, 0f), hd + new Vector3(sx * 0.25f, -0.35f, -0.01f), hd + new Vector3(sx * 0.24f, -0.62f, -0.02f) }, 0.045f, 8, 0.04f);
+                b.Cyl(Cushion, hd + new Vector3(sx * 0.24f, -0.66f, -0.02f), Vector3.up, 0.042f, 0.03f, 8);
+                Tube(b, Paper, Matrix4x4.identity, new[] { hd + new Vector3(sx * 0.04f, -0.08f, -0.04f), hd + new Vector3(sx * 0.05f, -0.2f, -0.045f) }, 0.003f, 4);
+            }
+            // A tote bag on the next hook.
+            Vector3 tb = new Vector3(2.43f, 1.38f, z1 - 0.06f);
+            RoundBox(b, Teal, At(tb, 0f, 0f, -3f), new Vector3(0.3f, 0.34f, 0.05f), 0.02f, 2);
+            b.Quad(PhotoB, tb + new Vector3(0, -0.02f, -0.026f), new Vector3(0.07f, 0, 0), new Vector3(0, 0.07f, 0), Vector3.back);
+            Tube(b, Teal, Matrix4x4.identity, new[] { tb + new Vector3(-0.1f, 0.17f, 0f), new Vector3(2.43f, 1.68f, z1 - 0.09f), tb + new Vector3(0.1f, 0.17f, 0f) }, 0.008f, 5);
+            Lathe(b, WhiteLam, At(new Vector3(2.35f, 0f, z1 - 0.4f)), new[] { new Vector2(0.17f, 0f), new Vector2(0.2f, 0.42f), new Vector2(0.21f, 0.44f) }, 16, false, true, true);
+            Disc(b, WhiteLam, At(new Vector3(2.35f, 0f, z1 - 0.4f)), new Vector3(0f, 0.02f, 0f), 0.17f, Vector3.up, 16);
             Blob(b, Denim, At(new Vector3(2.35f, 0.42f, z1 - 0.4f)), new Vector3(0.17f, 0.07f, 0.17f), d => 0.2f * Mathf.Sin(d.x * 6f + d.z * 9f), 14, 8);
             Blob(b, Cushion, At(new Vector3(2.4f, 0.47f, z1 - 0.43f), 30f), new Vector3(0.1f, 0.05f, 0.08f), d => 0.2f * Mathf.Sin(d.z * 9f), 12, 8);
             RoundBox(b, RosePlastic, At(new Vector3(dx - 0.33f, 1.0f, z1 - 0.045f)), new Vector3(0.04f, 0.16f, 0.01f), 0.004f, 1);
@@ -386,8 +401,11 @@ namespace RBI.RainyTower
                 for (int k = 0; k <= 24; k++) { float t = k * Mathf.PI * 2f / 24f; rib.Add(cr + Vector3.down * 0.62f + new Vector3(Mathf.Cos(t) * rr, yy, Mathf.Sin(t) * rr)); }
                 Tube(b, DarkMetal, Matrix4x4.identity, rib, 0.0018f, 4);
             }
-            Lathe(b, WhiteLam, At(new Vector3(x1 - 1.2f, FlatH, z1 - 0.9f)), new[] { new Vector2(0.001f, -0.046f), new Vector2(0.03f, -0.045f), new Vector2(0.058f, -0.03f), new Vector2(0.06f, 0f) }, 16);
-            Blob(g, GRed, At(new Vector3(x1 - 1.2f, FlatH - 0.047f, z1 - 0.88f)), Vector3.one * 0.003f, null, 6, 4);
+            Vector3 sa = new Vector3(x1 - 1.2f, FlatH, z1 - 0.9f);
+            Lathe(b, WhiteLam, At(sa), new[] { new Vector2(0.001f, -0.042f), new Vector2(0.045f, -0.042f), new Vector2(0.058f, -0.034f), new Vector2(0.062f, -0.012f), new Vector2(0.064f, 0f) }, 24);
+            for (int k = 0; k < 12; k++) { float a = k * Mathf.PI / 6f; b.Box(DarkMetal, sa + new Vector3(Mathf.Cos(a) * 0.06f, -0.022f, Mathf.Sin(a) * 0.06f), new Vector3(0.008f, 0.012f, 0.008f)); }
+            Lathe(b, Radiator, At(sa + Vector3.down * 0.042f), new[] { new Vector2(0.001f, -0.006f), new Vector2(0.014f, -0.006f), new Vector2(0.016f, 0f) }, 16);
+            Blob(g, GRed, At(sa + new Vector3(0.03f, -0.043f, 0f)), Vector3.one * 0.003f, null, 6, 4);
             for (int i = 0; i < 16; i++)
             {
                 Vector3 sp = new Vector3(Mathf.Lerp(x0 + 0.2f, x0 + 1.6f, H(41, i)), FlatH - 0.002f, Mathf.Lerp(z0 + 0.3f, z0 + 2.3f, H(42, i)));
@@ -415,9 +433,10 @@ namespace RBI.RainyTower
             Vector3 fl = new Vector3(x0 + 0.25f, 0f, z1 - 0.3f);
             Lathe(b, DarkMetal, At(fl), new[] { new Vector2(0.14f, 0f), new Vector2(0.13f, 0.02f), new Vector2(0.02f, 0.03f) }, 16, true);
             b.Cyl(Chrome, fl + Vector3.up * 0.78f, Vector3.up, 0.011f, 0.76f, 8, false);
-            Lathe(b, RosePlastic, At(fl + Vector3.up * 1.52f), new[] { new Vector2(0.16f, 0f), new Vector2(0.1f, 0.12f), new Vector2(0.04f, 0.16f) }, 18);
-            Lathe(b, RosePlastic, At(fl + Vector3.up * 1.52f), new[] { new Vector2(0.04f, 0.16f), new Vector2(0.1f, 0.12f), new Vector2(0.16f, 0f) }, 18);
-            Blob(g, GWarm, At(fl + Vector3.up * 1.6f), Vector3.one * 0.04f, null, 10, 6);
+            // A drum shade, open top and bottom, on a spider frame round the bulb.
+            Lathe(b, RosePlastic, At(fl + Vector3.up * 1.42f), new[] { new Vector2(0.19f, 0f), new Vector2(0.15f, 0.26f) }, 24, false, false, true);
+            for (int k = 0; k < 3; k++) { float a = k * Mathf.PI * 2f / 3f; b.Beam(Chrome, fl + Vector3.up * 1.62f, fl + new Vector3(Mathf.Cos(a) * 0.15f, 1.67f, Mathf.Sin(a) * 0.15f), 0.006f); }
+            Blob(g, GWarm, At(fl + Vector3.up * 1.58f), new Vector3(0.035f, 0.05f, 0.035f), null, 10, 6);
 
             // --- Two more posters (left of the window and above the TV unit's end), taped at the corners.
             PosterAt(b, PhotoC, new Vector3(x0 + 0.004f, 1.55f, z1 - 0.75f) + new Vector3(0, 0.55f, 0), Vector3.right, new Vector3(0, 0, -0.2f), 0.28f);
@@ -502,6 +521,8 @@ namespace RBI.RainyTower
         static void Mug(B.Builder b, Vector3 at)
         {
             Lathe(b, Ceramic, At(at), new[] { new Vector2(0.035f, 0f), new Vector2(0.04f, 0.005f), new Vector2(0.04f, 0.09f), new Vector2(0.036f, 0.09f), new Vector2(0.034f, 0.02f) }, 14, false, true);
+            Disc(b, Ceramic, At(at), new Vector3(0f, 0.02f, 0f), 0.034f, Vector3.up, 14);
+            Disc(b, DarkMetal, At(at), new Vector3(0f, 0.07f, 0f), 0.035f, Vector3.up, 14);
             Tube(b, Ceramic, At(at), new[] { new Vector3(0.04f, 0.07f, 0f), new Vector3(0.065f, 0.065f, 0f), new Vector3(0.068f, 0.04f, 0f), new Vector3(0.06f, 0.02f, 0f), new Vector3(0.039f, 0.02f, 0f) }, 0.007f, 6);
         }
 
