@@ -1,6 +1,10 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.13 (2026-12-16)
+
+- Media Lounge: the VideoRBI player's controls stood just under the screen, inside the credenza, so you couldn't reach them. They now stand on the credenza's top near the front edge, tipped back so they read from the sofa. Rebuild Interiors > Media Lounge.
+
 ## 1.0.12 (2026-12-15)
 
 - New: the interiors, laid out as in the original world, each with its own button under Harborlight Loft > Interiors (or Build All Four):

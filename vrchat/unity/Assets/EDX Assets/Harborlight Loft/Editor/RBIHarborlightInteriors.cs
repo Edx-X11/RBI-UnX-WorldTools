@@ -556,8 +556,22 @@ namespace RBI.Harborlight
             p.transform.SetParent(parent, false);
             p.transform.localPosition = pos;
             p.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            // VideoRBI puts the Lounge's controls just under the screen, which here is inside the credenza: stand them on
+            // its top instead, near the front edge, tipped back a little so they read from the sofa.
+            foreach (MonoBehaviour mb in p.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null || mb.GetType().Name != "PlayerControls") continue;
+                GameObject root = PrefabUtility.GetNearestPrefabInstanceRoot(mb.gameObject);
+                Transform c = root != null && root != p ? root.transform : mb.transform;
+                c.localPosition = new Vector3(0f, LoungeConsoleTop + 0.12f, -0.36f);
+                c.localRotation = Quaternion.Euler(25f, 0f, 0f);
+                break;
+            }
             return p;
         }
+
+        /// The Media Lounge credenza's height: the TV's controls stand on it.
+        const float LoungeConsoleTop = 0.5f;
 
         static Pavilion Pav(string name) { foreach (Pavilion p in LoftPavilions) if (p.name == name) return p; return LoftPavilions[0]; }
 
@@ -630,7 +644,7 @@ namespace RBI.Harborlight
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.1f), 0f);
 
             // The cinema wall (left): a walnut credenza under the TV, floor speakers either side, a bias light behind the screen.
-            Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 0.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(2.3f, 0.52f, 0.45f), m.walnut, m.brass, 4);
+            Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 0.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(2.3f, LoungeConsoleTop, 0.45f), m.walnut, m.brass, 4);
             foreach (float sz in new[] { -1.15f, 1.95f })
                 f.mb.Push(Matrix4x4.Translate(new Vector3(-hx + 0.2f, 0f, sz)), () =>
                 {
@@ -660,7 +674,7 @@ namespace RBI.Harborlight
             Seat(part, "Beanbag Seat (Front)", new Vector3(-0.7f, 0.3f, -0.9f), -60f, new Vector3(0.6f, 0.4f, 0.6f));
             Seat(part, "Beanbag Seat (Window)", new Vector3(-1.85f, 0.3f, 1.75f), -120f, new Vector3(0.6f, 0.4f, 0.6f));
             Solid(part, "Sofa Collider", new Vector3(0.95f, 0.4f, 0.4f), new Vector3(0.88f, 0.8f, 2.2f));
-            Solid(part, "Credenza Collider", new Vector3(-hx + 0.25f, 0.26f, 0.4f), new Vector3(0.45f, 0.52f, 2.3f));
+            Solid(part, "Credenza Collider", new Vector3(-hx + 0.25f, LoungeConsoleTop * 0.5f, 0.4f), new Vector3(0.45f, LoungeConsoleTop, 2.3f));
 
             // The bar (right wall): a walnut counter with a brass rail, three stools, a back shelf with bottles and glasses.
             float bx = hx - 0.35f;
