@@ -1,5 +1,12 @@
 # Changelog: RBI Rainy Tower Flat
 
+## 1.0.1 (2026-12-16)
+
+- Building a part now replaces its older copies in every Rainy Tower Flat object in the scene, and removes old empty ones. An earlier build was leaving its box furniture over the new modelled furniture and a second hill through the road.
+- The hill falls 14 m to the river instead of 22 m, so the road is a gentle slope rather than a ramp; tenements stand on stone plinths into the slope.
+- Fairy lights and the paper lantern glow less, so their colours read; the lantern has wire ribs.
+- Build Rainy Tower Flat leaves nothing selected, so Unity's selection outline doesn't show through the walls.
+
 ## 1.0.0 (2026-12-16)
 
 - First release: builds the Rainy Tower flat world, view A (the river), to the Harborlight Loft standard. Find it under EDX Assets > Rainy Tower, or in the RBI Hub.
