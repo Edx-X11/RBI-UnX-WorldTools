@@ -101,10 +101,12 @@ namespace RBI.RainyTower
             for (int i = 0; i + 1 < cs.Count; i++)
             {
                 Vector3 a = cs[i], c = cs[i + 1], sa = ss[i], sc = ss[i + 1];
+                // Under the viaduct the pavements narrow to pass between its piers.
+                float pw = Mathf.Abs((a.z + c.z) * 0.5f - ViaductZ) < 5f ? 1.1f : pave;
                 b.Poly4(Asphalt, a - sa * half, a + sa * half, c + sc * half, c - sc * half, Vector3.up);
                 foreach (float s in new[] { -1f, 1f })
                 {
-                    Vector3 ia = a + sa * s * half, ic = c + sc * s * half, oa = a + sa * s * (half + pave), oc = c + sc * s * (half + pave);
+                    Vector3 ia = a + sa * s * half, ic = c + sc * s * half, oa = a + sa * s * (half + pw), oc = c + sc * s * (half + pw);
                     Vector3 k = Vector3.up * kerbH;
                     b.Poly4(Kerb, ia, ic, ic + k, ia + k, -sa * s);
                     b.Poly4(Paving, ia + k, ic + k, oc + k, oa + k, Vector3.up);
@@ -206,6 +208,7 @@ namespace RBI.RainyTower
                 int k = 8 + i * 9; if (k >= cs.Count) break;
                 float side = i % 2 == 0 ? 1f : -1f;
                 Vector3 p = cs[k] + ss[k] * side * (half + 1.6f) + Vector3.up * kerbH;
+                if (Mathf.Abs(p.z - ViaductZ) < 9f) continue;   // not under the viaduct
                 Tree(b, p, 7f + 2f * H(81, i), 81 + i);
                 b.Box(StreetMetal, p + Vector3.up * 0.01f, new Vector3(1.2f, 0.02f, 1.2f));
             }
