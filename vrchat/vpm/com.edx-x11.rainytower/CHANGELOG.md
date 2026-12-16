@@ -1,5 +1,13 @@
 # Changelog: RBI Rainy Tower Flat
 
+## 1.0.5 (2026-12-16)
+
+- Turned shapes (mugs, pots, the laundry basket, lamps, the lantern, the smoke alarm) are built band by band, with both triangles of every quad facing the same way: no more sawtooth edges, spikes or inside-out looks. Open ones (shades, pots, the basket) have an inside face.
+- The smoke alarm is a proper closed puck with vents and a test button; the floor lamp has a drum shade on a spider frame; the mouse is light plastic with a scroll wheel; the hoodie hangs by its hood with sleeves and drawstrings, beside a tote bag.
+- The paper lantern glows again and its light no longer casts the lantern's ribs over the room.
+- Softer night: a little more ambient light and lighter moon shadows, so shaded road isn't black. Puddles are smaller, lighter and only on the road.
+- The riverside street's pavement has a gap where the hill road joins it.
+
 ## 1.0.4 (2026-12-16)
 
 - The zebra crossing's stripes and the puddles follow the road down the slope instead of lying level and half-sinking into it.

@@ -252,14 +252,14 @@ namespace RBI.RainyTower
         {
             var part = Part("Night Light and Fog").transform;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Night * 1.6f;
+            RenderSettings.ambientLight = Night * 2.4f;
             RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogColor = new Color(0.16f, 0.1f, 0.16f); RenderSettings.fogDensity = 0.003f;
             var moon = new GameObject("Moon Through the Rain").AddComponent<Light>();
             moon.transform.SetParent(part, false);
             moon.transform.rotation = Quaternion.Euler(38f, 30f, 0f);
             moon.type = LightType.Directional; moon.color = new Color(0.45f, 0.5f, 0.72f); moon.intensity = 0.18f;
-            moon.shadows = LightShadows.Soft; moon.lightmapBakeType = LightmapBakeType.Mixed;
+            moon.shadows = LightShadows.Soft; moon.shadowStrength = 0.55f;   // shadows, not black holes in the road moon.lightmapBakeType = LightmapBakeType.Mixed;
             RenderSettings.sun = moon;
             // Other directional lights in the scene would light the city like day: turn them off (with undo).
             foreach (Light l in Object.FindObjectsOfType<Light>())
@@ -369,7 +369,7 @@ namespace RBI.RainyTower
             WireDoor(back, inside, "flat 10C");
 
             var lights = new GameObject("Lights").transform; lights.SetParent(part, false);
-            PointLight(lights, "Paper Lantern 2700K", new Vector3(cx, h - 0.45f, cz), new Color(1f, 0.74f, 0.52f), 5f, 0.7f);
+            PointLight(lights, "Paper Lantern 2700K", new Vector3(cx, h - 0.62f, cz), new Color(1f, 0.74f, 0.52f), 5f, 0.7f).shadows = LightShadows.None;   // inside the lantern: its ribs would cage the room in shadow
             PointLight(lights, "Neon Spill from the Street (Mixed)", new Vector3(mid, 1.5f, z0 + 0.4f), new Color(0.85f, 0.3f, 0.6f), 4.5f, 0.45f, LightmapBakeType.Mixed);
             var rp = new GameObject("Reflection Probe").AddComponent<ReflectionProbe>();
             rp.transform.SetParent(part, false); rp.transform.localPosition = new Vector3(cx, h * 0.5f, cz);
