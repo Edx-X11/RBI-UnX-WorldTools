@@ -1,8 +1,8 @@
 {
   "name": "com.edx-x11.unxroom",
   "displayName": "RBI UnX Room",
-  "version": "1.0.2",
-  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxroom-1.0.2.zip",
+  "version": "1.0.3",
+  "url": "https://unx.etworks.xyz/vpm/com.edx-x11.unxroom-1.0.3.zip",
   "unity": "2022.3",
   "description": "Retro Y2K bedroom props for VRChat, made for the Rainy Tower flat, by E_DX. CRT TVs and monitors that show the video player (curved glass, grille, scanlines, snow, power-off dot), the video lighting the room and a dusty projector beam, a lava lamp with real flowing wax, a fish tank with fish and caustics, segment clocks that agree with the sky, a boombox everyone hears in step, blinds, see-through Y2K plastic, rainy window glass (Quest and PC refraction), holo panel UI and the night-room bake set-up in one click. Find it in the RBI Hub (EDX Assets > RBI Hub).",
   "author": { "name": "Maddie/Matta (E_DX)", "url": "https://maddie.etworks.xyz/" },
