@@ -1,5 +1,9 @@
 # Changelog: RBI Rainy Tower Flat
 
+## 1.0.4 (2026-12-16)
+
+- The zebra crossing's stripes and the puddles follow the road down the slope instead of lying level and half-sinking into it.
+
 ## 1.0.2 (2026-12-16)
 
 - The viaduct is shifted so the road passes under one of its arches instead of into a pier; the pavements narrow between the piers and no tree stands under it.
