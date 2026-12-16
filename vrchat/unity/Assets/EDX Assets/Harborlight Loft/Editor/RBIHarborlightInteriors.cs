@@ -556,8 +556,22 @@ namespace RBI.Harborlight
             p.transform.SetParent(parent, false);
             p.transform.localPosition = pos;
             p.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            // VideoRBI puts the Lounge's controls just under the screen, which here is inside the credenza: lay them on its
+            // top instead, near the front edge and tipped well back, so they stay below the screen and read from the sofa.
+            foreach (MonoBehaviour mb in p.GetComponentsInChildren<MonoBehaviour>(true))
+            {
+                if (mb == null || mb.GetType().Name != "PlayerControls") continue;
+                GameObject root = PrefabUtility.GetNearestPrefabInstanceRoot(mb.gameObject);
+                Transform c = root != null && root != p ? root.transform : mb.transform;
+                c.localPosition = new Vector3(0f, LoungeConsoleTop + 0.01f, -0.3f);
+                c.localRotation = Quaternion.Euler(40f, 0f, 0f);
+                break;
+            }
             return p;
         }
+
+        /// The Media Lounge credenza's height: the TV's controls stand on it.
+        const float LoungeConsoleTop = 0.5f;
 
         static Pavilion Pav(string name) { foreach (Pavilion p in LoftPavilions) if (p.name == name) return p; return LoftPavilions[0]; }
 
@@ -625,20 +639,20 @@ namespace RBI.Harborlight
             Multi f, g;
             Transform part = RoomRoot("Media Lounge Interior", p, out f, out g);
             float hx = (p.x1 - p.x0) * 0.5f - WallT, hz = (p.z1 - p.z0) * 0.5f - WallT, ceil = p.wallTop;
-            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f });
+            Wainscot(f, hx, hz, m, new[] { -1.35f, 1.35f }, new[] { 0.4f - 0.66f, 0.4f, 0.4f + 0.66f });
             GameObject toLobby = Door(f, part, "Lobby", -1.35f, -hz, m), toBed = Door(f, part, "Bedroom", 1.35f, -hz, m);
             Arrival(part, "Arrival Point", new Vector3(0f, 0.05f, -hz + 1.1f), 0f);
 
             // The cinema wall (left): a walnut credenza under the TV, floor speakers either side, a bias light behind the screen.
-            Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 0.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(2.3f, 0.52f, 0.45f), m.walnut, m.brass, 4);
+            Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 0.4f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(2.3f, LoungeConsoleTop, 0.45f), m.walnut, m.brass, 4);
             foreach (float sz in new[] { -1.15f, 1.95f })
                 f.mb.Push(Matrix4x4.Translate(new Vector3(-hx + 0.2f, 0f, sz)), () =>
                 {
                     f.Use(m.walnut).Box(new Vector3(0f, 0.5f, 0f), new Vector3(0.26f, 1.0f, 0.24f));
                     f.Use(m.iron).Box(new Vector3(0.131f, 0.55f, 0f), new Vector3(0.004f, 0.8f, 0.2f));
                 });
-            g.Use(m.glowBias).Box(new Vector3(-hx + 0.03f, 1.42f, 0.4f), new Vector3(0.02f, 1.5f, 2.6f));
-            GameObject tv = VideoRBILounge(part, new Vector3(-hx + 0.06f, 0f, 0.4f), -90f);
+            // The TV hangs 12 cm off the wall, clear of the wainscot rail; its rose bias light is a lamp behind it, not a panel.
+            GameObject tv = VideoRBILounge(part, new Vector3(-hx + 0.12f, 0f, 0.4f), -90f);
             if (tv == null)
             {
                 f.Use(m.iron).Box(new Vector3(-hx + 0.05f, 1.42f, 0.4f), new Vector3(0.06f, 1.34f, 2.36f));
@@ -660,7 +674,7 @@ namespace RBI.Harborlight
             Seat(part, "Beanbag Seat (Front)", new Vector3(-0.7f, 0.3f, -0.9f), -60f, new Vector3(0.6f, 0.4f, 0.6f));
             Seat(part, "Beanbag Seat (Window)", new Vector3(-1.85f, 0.3f, 1.75f), -120f, new Vector3(0.6f, 0.4f, 0.6f));
             Solid(part, "Sofa Collider", new Vector3(0.95f, 0.4f, 0.4f), new Vector3(0.88f, 0.8f, 2.2f));
-            Solid(part, "Credenza Collider", new Vector3(-hx + 0.25f, 0.26f, 0.4f), new Vector3(0.45f, 0.52f, 2.3f));
+            Solid(part, "Credenza Collider", new Vector3(-hx + 0.25f, LoungeConsoleTop * 0.5f, 0.4f), new Vector3(0.45f, LoungeConsoleTop, 2.3f));
 
             // The bar (right wall): a walnut counter with a brass rail, three stools, a back shelf with bottles and glasses.
             float bx = hx - 0.35f;
@@ -689,7 +703,8 @@ namespace RBI.Harborlight
             Print(f, new Vector3(hx - 0.02f, 1.75f, 1.2f), Vector3.left, new Vector2(0.6f, 0.8f), m.walnut, m.printA);
             Print(f, new Vector3(-2.6f, 1.7f, -hz + 0.02f), Vector3.forward, new Vector2(0.5f, 0.66f), m.walnut, m.printB);
             Cabinet(f, Matrix4x4.TRS(new Vector3(-hx + 0.25f, 0f, 2.45f), Quaternion.Euler(0f, 90f, 0f), Vector3.one), new Vector3(0.8f, 0.72f, 0.4f), m.walnut, m.brass, 2);
-            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), 90f))
+            // UnX Room's tank shows its water on its -z face: turn that to the room (+x here).
+            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), -90f))
                 Slot(part, "Fish tank", new Vector3(-hx + 0.25f, 0.72f, 2.45f), 90f);
             Slot(part, "Books on the coffee table", new Vector3(-0.75f, 0.41f, 0.4f));
             Slot(part, "Plushies on the sofa", new Vector3(0.86f, 0.51f, 0.4f), -90f);
@@ -877,7 +892,8 @@ namespace RBI.Harborlight
 
             // The aquarium on a stand against the back wall between the doors; pendants; plants.
             Cabinet(f, Matrix4x4.Translate(new Vector3(0f, 0f, -hz + 0.25f)), new Vector3(1.3f, 0.75f, 0.45f), m.walnut, m.brass, 2);
-            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(0f, 0.75f, -hz + 0.25f), 0f, 2f))
+            // Its water face (-z) turned to the room (+z here).
+            if (!UnXRoomProp(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(0f, 0.75f, -hz + 0.25f), 180f, 2f))
                 Slot(part, "Aquarium", new Vector3(0f, 0.75f, -hz + 0.25f));
             Pendant(f, g, new Vector3(-1.5f, 2.3f, 0f), ceil, m);
             Pendant(f, g, new Vector3(1.8f, 2.1f, 2.6f), ceil, m);

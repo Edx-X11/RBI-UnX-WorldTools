@@ -1,6 +1,13 @@
 # Changelog: RBI Harborlight Loft
 
 
+## 1.0.13 (2026-12-16)
+
+- Media Lounge: the VideoRBI player's controls stood just under the screen, inside the credenza, so you couldn't reach them. They now lie on the credenza's top near the front edge, tipped well back, below the screen and readable from the sofa.
+- Media Lounge: the TV hangs 12 cm off the wall, and the wainscot stops behind it, so the rail no longer cuts across the picture. The pink bias-light panel behind the screen is gone (it showed as a bright frame); the rose bias lamp stays.
+- Lobby and Media Lounge: the fish tanks faced the wall, so you saw their dark back and only one side of water. They face the room now.
+- Rebuild Interiors > Lobby and Interiors > Media Lounge to pick these up.
+
 ## 1.0.12 (2026-12-15)
 
 - New: the interiors, laid out as in the original world, each with its own button under Harborlight Loft > Interiors (or Build All Four):
