@@ -324,6 +324,8 @@ namespace RBI.UnX
             Material water = Mat("RBI Fish Tank", "RBI/UnX/Fish Tank", m => m.SetFloat("_Depth", d / w));
             var front = Box(root.transform, "Water (front)", new Vector3(0, h / 2 + 0.04f, -d / 2), new Vector3(w, h, 0.002f), water);
             var side = Box(root.transform, "Water (side)", new Vector3(w / 2, h / 2 + 0.04f, 0), new Vector3(0.002f, h, d), water);
+            // Water on the other end too, so the tank looks filled from either side (only the back is solid).
+            var side2 = Box(root.transform, "Water (other side)", new Vector3(-w / 2, h / 2 + 0.04f, 0), new Vector3(0.002f, h, d), water);
             Box(root.transform, "Lid", new Vector3(0, h + 0.05f, 0), new Vector3(w + 0.02f, 0.03f, d + 0.02f), Plain("RBI Tank Trim", Night * 1.5f, 0.6f));
             Box(root.transform, "Stand", new Vector3(0, 0.02f, 0), new Vector3(w + 0.02f, 0.04f, d + 0.02f), Plain("RBI Tank Trim", Night * 1.5f, 0.6f), true);
             Box(root.transform, "Back", new Vector3(0, h / 2 + 0.04f, d / 2), new Vector3(w, h, 0.004f), Plain("RBI Tank Back", Haze * 0.3f, 0.2f));
@@ -339,7 +341,7 @@ namespace RBI.UnX
             light.transform.localPosition = new Vector3(0, h * 0.6f, -d);
             light.type = LightType.Point; light.range = 2.2f; light.color = Haze; light.intensity = 0.8f; light.shadows = LightShadows.None;
             light.lightmapBakeType = LightmapBakeType.Baked;
-            foreach (var g in new[] { front, side }) g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            foreach (var g in new[] { front, side, side2 }) g.GetComponent<Renderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             Done(root, "Fish tank made: teal glow, caustics, bubbles and fish, all in the shader. Bake the light for the glow on the walls.");
         }
 
