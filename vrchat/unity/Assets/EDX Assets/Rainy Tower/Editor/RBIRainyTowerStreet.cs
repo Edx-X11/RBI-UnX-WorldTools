@@ -141,6 +141,10 @@ namespace RBI.RainyTower
             {
                 int i = ClosestIndex(cs, zz);
                 Vector3 c = cs[i], s = ss[i], t = Vector3.Cross(s, Vector3.up).normalized;
+                // The stripes follow the road down the slope (flat ones would half-sink into the tarmac).
+                Vector3 down = (cs[Mathf.Min(cs.Count - 1, i + 1)] - cs[Mathf.Max(0, i - 1)]).normalized;
+                if (Vector3.Dot(down, t) < 0f) down = -down;
+                t = down;
                 for (int k = -4; k <= 4; k++)
                 {
                     Vector3 m = c + s * k * 1.0f + Vector3.up * 0.007f;
@@ -199,7 +203,9 @@ namespace RBI.RainyTower
                 Vector3 c = cs[k], s = ss[k];
                 float off = (H(72, i) - 0.5f) * 2f * (half + pave * 0.8f);
                 Vector3 p = c + s * off + Vector3.up * (Mathf.Abs(off) > half ? kerbH + 0.006f : 0.006f);
-                Blob(b, Puddle, At(p, H(73, i) * 180f), new Vector3(0.6f + 1.6f * H(74, i), 0.002f, 0.4f + 1.0f * H(75, i)), d => 0.15f * Mathf.Sin(Mathf.Atan2(d.z, d.x) * 3f + i), 16, 4);
+                Vector3 along = (cs[Mathf.Min(cs.Count - 1, k + 1)] - cs[Mathf.Max(0, k - 1)]).normalized;
+                Vector3 up = Vector3.Cross(along, s).normalized; if (up.y < 0f) up = -up;   // the road's own up, tilted with the slope
+                Blob(b, Puddle, Matrix4x4.TRS(p, Quaternion.FromToRotation(Vector3.up, up) * Quaternion.Euler(0f, H(73, i) * 180f, 0f), Vector3.one), new Vector3(0.6f + 1.6f * H(74, i), 0.002f, 0.4f + 1.0f * H(75, i)), d => 0.15f * Mathf.Sin(Mathf.Atan2(d.z, d.x) * 3f + i), 16, 4);
             }
 
             // --- Bare street trees in grilles on the pavements.

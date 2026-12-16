@@ -1,5 +1,9 @@
 # Changelog: RBI Rainy Tower Flat
 
+## 1.0.4 (2026-12-16)
+
+- The zebra crossing's stripes and the puddles follow the road down the slope instead of lying level and half-sinking into it.
+
 ## 1.0.3 (2026-12-16)
 
 - The blinds hang from the top of the window (they started halfway down and covered the radiator).
