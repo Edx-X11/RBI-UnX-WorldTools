@@ -120,7 +120,7 @@ namespace RBI.Harborlight
             Done(part.gameObject, "Loft Pavilions: the lobby (at the origin), the Media Lounge (x -35) and the Bedroom (x +35), at the original " +
                                   "world's sizes, each with a big front window; outside, a slate plinth, walnut board siding, slate corner posts " +
                                   "and window reveals, a slate parapet with a cap, walnut eaves with a warm strip light and a roof membrane. The " +
-                                  "floors are walkable. Rooms and furniture come in a later version.");
+                                  "floors are walkable. Furnish them with Interiors > Build All Three.");
         }
 
         /// The room shell: floor, ceiling, four walls (the front one round the window), a framed window with mullions.

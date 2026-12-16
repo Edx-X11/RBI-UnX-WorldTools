@@ -221,6 +221,7 @@ namespace RBI.Harborlight
                 ("Hills and Road Tunnels", Hills), ("Distant Mountains", Mountains), ("Town Blocks", Town), ("RBIndustries HQ Tower", HQ),
                 ("Founders' Green", Park), ("Relay Station and Power Line", Relay), ("Woods", Woods), ("Parked Cars", Cars),
                 ("Railway Bridge and Train", Railway), ("Far Headland and Train Tunnel", FarHeadland), ("Harborlight Central", Station),
+                ("Spawn Pier House Interior", PierHouseInterior), ("Lobby Interior", LobbyInterior), ("Media Lounge Interior", MediaLoungeInterior), ("Bedroom Interior", BedroomInterior), ("Connect the Doors", ConnectDoors),
             };
             var failed = new List<string>();
             for (int i = 0; i < steps.Length; i++)
@@ -235,7 +236,7 @@ namespace RBI.Harborlight
                 EditorUtility.DisplayDialog("Build Harborlight Loft", "These parts failed (the rest were built): " + string.Join(", ", failed) +
                                             ". The Console has the details; please send them to the package's issues page.", "OK");
             Done(Root().gameObject, "Built the harbour" + (failed.Count > 0 ? " except " + string.Join(", ", failed) : "") + ". Next: add RBI Atmos's daylight and sky (EDX Assets > Atmos) for Harborlight's dusk, " +
-                                    "then bake the lighting. The interiors come in a later version of this package.");
+                                    "then bake the lighting.");
         }
 
         // ------------------------------------------------------------ water
