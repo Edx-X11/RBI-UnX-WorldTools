@@ -1,5 +1,9 @@
 # Changelog: RBI Rainy Tower Flat
 
+## 1.0.2 (2026-12-16)
+
+- The viaduct is shifted so the road passes under one of its arches instead of into a pier; the pavements narrow between the piers and no tree stands under it.
+
 ## 1.0.1 (2026-12-16)
 
 - Rebuilding now really replaces the saved meshes. The furniture and the hill kept their first-build shapes (boxes, and the old steeper hill under the road) because the bigger new meshes weren't written into the existing assets. Needs UnX City 1.1.4.

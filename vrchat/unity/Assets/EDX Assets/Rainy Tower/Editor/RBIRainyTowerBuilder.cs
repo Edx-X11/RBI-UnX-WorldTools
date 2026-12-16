@@ -597,8 +597,9 @@ namespace RBI.RainyTower
         public static void Viaduct()
         {
             var part = Part("Viaduct and Train").transform;
-            float z = ViaductZ, y = GroundY(0f, z) - 1f;
-            GameObject v = RBIUnXRailway.CreateViaduct(new Vector3(0f, y, z), 0f);
+            // UnX City's viaduct has piers every 15 m from its middle: shift it so the road passes under an arch, not into a pier.
+            float z = ViaductZ, ax = RoadX(ViaductZ) - 7.5f, y = GroundY(ax, z) - 1f;
+            GameObject v = RBIUnXRailway.CreateViaduct(new Vector3(ax, y, z), 0f);
             v.transform.SetParent(part, true);
             Done(part.gameObject, "Viaduct and Train: UnX City's brick viaduct across the valley at mid-distance, with its train on the server clock (everyone sees the same train).");
         }
