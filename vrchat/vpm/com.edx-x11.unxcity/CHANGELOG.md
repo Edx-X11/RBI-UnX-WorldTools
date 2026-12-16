@@ -1,6 +1,10 @@
 # Changelog: RBI UnX City
 
 
+## 1.1.3 (2026-12-16)
+
+- Generated textures, as in Harborlight Loft: the railway's ballast is gravel and its sleepers have a wood grain. Without RBI Weathered installed, walls fall back to textured brick, granite or concrete (with shuttering lines) instead of a flat colour.
+
 ## 1.1.2 (2026-12-15)
 
 - Fixed: the builder wound every flat face, box, beam, cylinder and fan the wrong way round, so Unity drew their insides. Boxes looked hollow, and a slab's top was invisible from above. All faces now point outwards. Rebuild anything made with UnX City's tools to pick this up.

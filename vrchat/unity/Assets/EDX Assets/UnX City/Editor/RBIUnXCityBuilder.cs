@@ -71,7 +71,71 @@ namespace RBI.UnXCity
                     m.SetFloat("_Age", age);
                     m.SetFloat("_PaintGloss", 0.25f);
                 });
-            return Plain("RBI City " + name, c, 0.15f);
+            return Textured("RBI City " + name, c, KindOf(name), 0.15f);
+        }
+
+        static string KindOf(string name)
+        {
+            string n = name.ToLowerInvariant();
+            if (n.Contains("brick")) return "brick";
+            if (n.Contains("granite") || n.Contains("stone")) return "stone";
+            return "concrete";
+        }
+
+        /// A Standard material with a generated, tileable texture (one repeat per metre on the builder's metre UVs):
+        /// brick (stretcher bond), stone (speckled granite), concrete (pitted, with form lines), gravel or wood (grain).
+        public static Material Textured(string name, Color c, string kind, float gloss = 0.2f, float metal = 0f)
+        {
+            Texture2D tex = CityTex(kind);
+            return Mat(name, "Standard", m => { m.color = c; m.mainTexture = tex; m.SetFloat("_Glossiness", gloss); m.SetFloat("_Metallic", metal); });
+        }
+
+        static Texture2D CityTex(string kind)
+        {
+            Folders();
+            string path = Gen + "/RBI City Texture " + kind + ".png";
+            var have = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (have != null) return have;
+            const int N = 256;
+            var t = new Texture2D(N, N, TextureFormat.RGBA32, true);
+            float seed = kind.Length * 13.7f;
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    float u = x / (float)N, v = y / (float)N, k;
+                    float noise = Mathf.PerlinNoise(u * 24f + seed, v * 24f + seed) * 0.5f + Mathf.PerlinNoise(u * 80f + seed, v * 80f) * 0.5f;
+                    switch (kind)
+                    {
+                        case "brick":
+                            {
+                                float rv = v * 13.3f; int row = Mathf.FloorToInt(rv);
+                                float ru = u * 4f + (row % 2) * 0.5f, fu = ru - Mathf.Floor(ru), fv = rv - row;
+                                bool mortar = fu < 0.04f || fv < 0.1f;
+                                float tint = Mathf.PerlinNoise(Mathf.Floor(ru) * 3.1f + seed, row * 1.7f);
+                                k = mortar ? 1.25f : 0.8f + 0.35f * tint + 0.1f * noise;
+                                break;
+                            }
+                        case "stone": k = 0.82f + 0.25f * noise + (Mathf.PerlinNoise(u * 200f, v * 200f + seed) > 0.72f ? 0.18f : 0f); break;
+                        case "gravel": k = 0.6f + 0.6f * Mathf.PerlinNoise(u * 60f + seed, v * 60f) * Mathf.PerlinNoise(u * 140f, v * 140f + seed); break;
+                        case "wood": k = 0.8f + 0.2f * Mathf.Sin((v * 20f + Mathf.PerlinNoise(u * 2f, v * 6f + seed) * 3f) * Mathf.PI * 2f) * 0.5f + 0.1f * noise; break;
+                        default:
+                            {
+                                bool form = Mathf.Repeat(v * 4f, 1f) < 0.008f;   // shuttering lines every 25 cm
+                                bool pit = Mathf.PerlinNoise(u * 300f + seed, v * 300f) > 0.8f;
+                                k = (0.85f + 0.22f * noise) * (form ? 0.82f : 1f) * (pit ? 0.78f : 1f);
+                                break;
+                            }
+                    }
+                    k = Mathf.Clamp(k, 0.3f, 1.3f) * 0.8f;
+                    t.SetPixel(x, y, new Color(k, k, k, 1f));
+                }
+            t.Apply();
+            File.WriteAllBytes(path, t.EncodeToPNG());
+            Object.DestroyImmediate(t);
+            AssetDatabase.ImportAsset(path);
+            var imp = (TextureImporter)AssetImporter.GetAtPath(path);
+            imp.wrapMode = TextureWrapMode.Repeat; imp.anisoLevel = 4; imp.SaveAndReimport();
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         }
 
         public static Material Glow(string name, Color c, float hdr)
