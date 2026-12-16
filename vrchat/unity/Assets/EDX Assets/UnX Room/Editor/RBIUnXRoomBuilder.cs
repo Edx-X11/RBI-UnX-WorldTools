@@ -157,6 +157,40 @@ namespace RBI.UnX
             return m;
         }
 
+        /// A box that tapers from a front face (fw × fh at z0) to a smaller back face (bw × bh at z1): a CRT's tube housing.
+        /// All six faces wound outwards; normals from the faces.
+        private static Mesh TaperBox(string name, float fw, float fh, float bw, float bh, float z0, float z1, float yc)
+        {
+            Vector3 F(float sx, float sy) { return new Vector3(sx * fw / 2, yc + sy * fh / 2, z0); }
+            Vector3 B(float sx, float sy) { return new Vector3(sx * bw / 2, yc + sy * bh / 2, z1); }
+            var quads = new[]
+            {
+                new[] { F(-1, -1), F(1, -1), F(1, 1), F(-1, 1) },        // front
+                new[] { B(1, -1), B(-1, -1), B(-1, 1), B(1, 1) },        // back
+                new[] { F(-1, 1), F(1, 1), B(1, 1), B(-1, 1) },          // top
+                new[] { B(-1, -1), B(1, -1), F(1, -1), F(-1, -1) },      // bottom
+                new[] { F(1, -1), B(1, -1), B(1, 1), F(1, 1) },          // right
+                new[] { B(-1, -1), F(-1, -1), F(-1, 1), B(-1, 1) },      // left
+            };
+            Vector3 centre = new Vector3(0f, yc, (z0 + z1) * 0.5f);
+            var v = new List<Vector3>(); var t = new List<int>(); var uv = new List<Vector2>();
+            foreach (var q in quads)
+            {
+                int s0 = v.Count;
+                v.AddRange(q); uv.AddRange(new[] { new Vector2(0, 0), new Vector2(1, 0), new Vector2(1, 1), new Vector2(0, 1) });
+                Vector3 n = Vector3.Cross(q[1] - q[0], q[2] - q[0]);
+                Vector3 outward = (q[0] + q[2]) * 0.5f - centre;
+                // Unity draws the clockwise side: keep the winding whose face normal points away from the middle.
+                if (Vector3.Dot(n, outward) > 0f) t.AddRange(new[] { s0, s0 + 1, s0 + 2, s0, s0 + 2, s0 + 3 });
+                else t.AddRange(new[] { s0, s0 + 2, s0 + 1, s0, s0 + 3, s0 + 2 });
+            }
+            var m = new Mesh { name = name };
+            m.SetVertices(v); m.SetUVs(0, uv); m.SetTriangles(t, 0);
+            m.RecalculateNormals(); m.RecalculateBounds();
+            Unwrapping.GenerateSecondaryUVSet(m);
+            return m;
+        }
+
         private static GameObject MeshObject(Transform parent, string name, Mesh mesh, Material mat)
         {
             var go = new GameObject(name);
@@ -187,7 +221,9 @@ namespace RBI.UnX
             {
                 var root = Root(name);
                 Box(root.transform, "Body", new Vector3(0, body.y / 2, 0), body, shell, true);
-                Box(root.transform, "Back", new Vector3(0, body.y * 0.45f, body.z * 0.55f), new Vector3(body.x * 0.7f, body.y * 0.7f, body.z * 0.5f), shell);
+                // The tube's housing tapers back from the cabinet, as on a real set.
+                MeshObject(root.transform, "Back", Save(TaperBox("RBI CRT Housing " + body.x.ToString("0.00"), body.x * 0.92f, body.y * 0.88f, body.x * 0.5f, body.y * 0.48f,
+                                                               body.z * 0.5f - 0.01f, body.z * 1.05f, body.y * 0.48f)), shell);
                 Box(root.transform, "Bezel", new Vector3(0, body.y / 2 + 0.01f, -body.z / 2 - 0.005f), new Vector3(screen.x + 0.06f, screen.y + 0.06f, 0.012f), Plain("RBI CRT Bezel", Night * 1.6f, 0.3f));
                 var scr = MeshObject(root.transform, "Screen", Save(CurvedScreen("RBI CRT Glass " + screen.x.ToString("0.00"), screen.x, screen.y, bulge)), CrtMaterial());
                 scr.transform.localPosition = new Vector3(0, body.y / 2 + 0.01f, -body.z / 2 - 0.012f);
@@ -291,6 +327,13 @@ namespace RBI.UnX
             Box(root.transform, "Lid", new Vector3(0, h + 0.05f, 0), new Vector3(w + 0.02f, 0.03f, d + 0.02f), Plain("RBI Tank Trim", Night * 1.5f, 0.6f));
             Box(root.transform, "Stand", new Vector3(0, 0.02f, 0), new Vector3(w + 0.02f, 0.04f, d + 0.02f), Plain("RBI Tank Trim", Night * 1.5f, 0.6f), true);
             Box(root.transform, "Back", new Vector3(0, h / 2 + 0.04f, d / 2), new Vector3(w, h, 0.004f), Plain("RBI Tank Back", Haze * 0.3f, 0.2f));
+            // A black aluminium frame on every edge and a bed of gravel, so it reads as a glass tank from any side.
+            Material trim = Plain("RBI Tank Trim", Night * 1.5f, 0.6f, 0.4f);
+            foreach (float sx in new[] { -1f, 1f }) foreach (float sz in new[] { -1f, 1f })
+                Box(root.transform, "Frame Post", new Vector3(sx * w / 2, h / 2 + 0.04f, sz * d / 2), new Vector3(0.012f, h, 0.012f), trim);
+            foreach (float sz in new[] { -1f, 1f }) Box(root.transform, "Frame Rail", new Vector3(0, 0.045f, sz * d / 2), new Vector3(w, 0.012f, 0.012f), trim);
+            foreach (float sx in new[] { -1f, 1f }) Box(root.transform, "Frame Rail", new Vector3(sx * w / 2, 0.045f, 0), new Vector3(0.012f, 0.012f, d), trim);
+            Box(root.transform, "Gravel", new Vector3(0, 0.055f, 0), new Vector3(w - 0.01f, 0.03f, d - 0.01f), Plain("RBI Tank Gravel", new Color(0.62f, 0.55f, 0.46f), 0.15f));
             var light = new GameObject("Tank Glow").AddComponent<Light>();
             light.transform.SetParent(root.transform, false);
             light.transform.localPosition = new Vector3(0, h * 0.6f, -d);

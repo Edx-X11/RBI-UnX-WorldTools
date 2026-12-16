@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.3 (2026-12-16)
+
+- CRT TV and CRT Monitor: the tube housing behind the cabinet tapers back, as on a real set, instead of being a smaller box.
+- Fish Tank: a black frame on every edge and a bed of gravel, so it reads as a glass tank from any side.
+
 ## 1.0.2 (2026-12-15)
 
 - Fixed: the CRT and holo panel shaders didn't compile (a variable was called `line`, a word shaders keep for themselves), so they drew pink or white.
