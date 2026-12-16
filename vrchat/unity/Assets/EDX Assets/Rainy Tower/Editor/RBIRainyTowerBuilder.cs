@@ -23,7 +23,7 @@ using Object = UnityEngine.Object;
 
 namespace RBI.RainyTower
 {
-    public static class RBIRainyTowerBuilder
+    public static partial class RBIRainyTowerBuilder
     {
         const string Menu = "EDX Assets/Rainy Tower/";
         const string RootName = "Rainy Tower Flat";
@@ -183,8 +183,9 @@ namespace RBI.RainyTower
             var steps = new (string, Action)[]
             {
                 ("Night Light and Fog", NightLight), ("The Tower", Tower), ("The Flat", Flat), ("Flat Furniture", Furniture),
-                ("Screen (VideoRBI)", VideoScreen), ("The Hill", Hill), ("Neighbouring Blocks", Neighbours), ("The River", River),
-                ("Viaduct and Train", Viaduct), ("RBI Tower", RBITower), ("Skyline", Skyline), ("Rain (RBI Atmos)", Rain),
+                ("Screen (VideoRBI)", VideoScreen), ("The Hill", Hill), ("Street Details", Street), ("Neighbouring Blocks", Neighbours),
+                ("The River", River), ("Riverside", Riverside), ("Viaduct and Train", Viaduct), ("RBI Tower", RBITower), ("Far Bank", FarBank),
+                ("River Reflections", RiverReflections), ("Skyline", Skyline), ("Rain (RBI Atmos)", Rain),
             };
             var failed = new List<string>();
             try
@@ -378,86 +379,6 @@ namespace RBI.RainyTower
             EditorUtility.SetDirty(seat);
         }
 
-        [MenuItem(Menu + "Flat Furniture", false, 23)]
-        public static void Furniture()
-        {
-            var part = Part("Flat Furniture").transform;
-            part.localPosition = new Vector3(0f, FlatY, 0f);
-            float x0 = FlatX0, x1 = FlatX1, z0 = FlatZ0, z1 = FlatZ1, cz = (z0 + z1) * 0.5f;
-            // 0 frosted-lilac laminate, 1 bedding, 2 duvet, 3 rug, 4 chrome, 5 beanbag, 6 desk white, 7 posters x3 (7,8,9), 10 shelf
-            var b = new B.Builder(11);
-
-            // The bed: a low single along the left wall, head to the window wall, a rose duvet with a teal throw.
-            float bx = x0 + 0.5f, bz0 = z0 + 0.1f, bl = 2.0f;
-            b.Box(0, new Vector3(bx, 0.16f, bz0 + bl * 0.5f), new Vector3(0.95f, 0.32f, bl));
-            b.Box(1, new Vector3(bx, 0.42f, bz0 + bl * 0.5f), new Vector3(0.9f, 0.2f, bl - 0.04f));
-            b.Box(2, new Vector3(bx + 0.01f, 0.55f, bz0 + bl * 0.6f), new Vector3(0.96f, 0.08f, bl * 0.75f));
-            b.Box(5, new Vector3(bx, 0.6f, bz0 + bl * 0.88f), new Vector3(1.0f, 0.03f, 0.35f));
-            b.Box(1, new Vector3(bx, 0.6f, bz0 + 0.25f), new Vector3(0.6f, 0.14f, 0.36f));
-            b.Box(0, new Vector3(bx, 0.6f, bz0 - 0.02f), new Vector3(0.95f, 0.9f, 0.05f));    // headboard
-            // A bedside cube at the foot of the bed, with the CRT TV on it facing the room.
-            Vector3 cube = new Vector3(x0 + 0.35f, 0f, bz0 + bl + 0.4f);
-            b.Box(0, cube + new Vector3(0f, 0.25f, 0f), new Vector3(0.65f, 0.5f, 0.6f));
-
-            // The desk along the right wall: white laminate on chrome legs, a gaming chair, the computer.
-            float dz = cz - 0.4f, dxx = x1 - 0.35f;
-            b.Box(6, new Vector3(dxx, 0.74f, dz), new Vector3(0.65f, 0.035f, 1.4f));
-            foreach (float sz in new[] { -0.65f, 0.65f }) foreach (float sx in new[] { -0.28f, 0.28f }) b.Cyl(4, new Vector3(dxx + sx, 0.36f, dz + sz), Vector3.up, 0.02f, 0.36f, 8, false);
-            b.Box(10, new Vector3(x1 - 0.12f, 1.45f, dz), new Vector3(0.24f, 0.025f, 1.3f));     // a shelf above
-            b.Box(10, new Vector3(x1 - 0.12f, 1.85f, dz), new Vector3(0.24f, 0.025f, 1.3f));
-
-            // A shag rug, a beanbag, a low TV unit opposite the bed.
-            var rugMat = Texture("Shag Rug", new Color(0.9f, 0.55f, 0.7f), (x, y) => { float k = 0.75f + 0.3f * N(x, y, 1.2f, 9); return new Color(k, k, k, 1); }, 128, 0.0f);
-            b.Quad(3, new Vector3((x0 + x1) * 0.5f - 0.2f, 0.012f, cz), new Vector3(1.0f, 0, 0), new Vector3(0, 0, 0.75f), Vector3.up);
-            // The beanbag faces the screen on the door wall; its back towards the window.
-            float tvx = 0.9f;
-            b.Box(5, new Vector3(tvx, 0.18f, cz + 0.2f), new Vector3(0.7f, 0.36f, 0.7f));
-            b.Box(5, new Vector3(tvx, 0.42f, cz - 0.05f), new Vector3(0.6f, 0.3f, 0.18f));
-            b.Box(0, new Vector3(tvx, 0.22f, z1 - 0.24f), new Vector3(1.7f, 0.44f, 0.44f));
-
-            // Posters: three Y2K prints, on the walls.
-            b.Quad(7, new Vector3(x0 + 0.005f, 1.55f, bz0 + 0.9f), new Vector3(0, 0, 0.3f), new Vector3(0, 0.42f, 0), Vector3.right);
-            b.Quad(8, new Vector3(x0 + 0.005f, 1.6f, bz0 + 1.7f), new Vector3(0, 0, 0.22f), new Vector3(0, 0.3f, 0), Vector3.right);
-            b.Quad(9, new Vector3(x1 - 0.005f, 1.6f, z1 - 0.6f), new Vector3(0, 0, -0.3f), new Vector3(0, 0.4f, 0), Vector3.left);
-            Emit(part, "Furniture", b, new[] { Laminate("Lilac", new Color(0.72f, 0.62f, 0.86f)), Fabric("Sheet", new Color(0.92f, 0.88f, 0.9f)), Fabric("Duvet Rose", Rose),
-                                               rugMat, B.Plain("RBI Rainy Tower Chrome", new Color(0.82f, 0.82f, 0.85f), 0.8f, 0.9f), Fabric("Teal Vinyl", Haze),
-                                               Laminate("White", new Color(0.93f, 0.92f, 0.9f)), Poster(0), Poster(1), Poster(2), Laminate("Shelf Lilac", new Color(0.62f, 0.52f, 0.78f)) }, true, true);
-
-            // Fairy lights along the window wall's top, from UnX City's glow.
-            var g = new B.Builder(1);
-            for (int i = 0; i <= 28; i++)
-            {
-                float t = i / 28f, x = Mathf.Lerp(x0 + 0.1f, x1 - 0.1f, t), y = FlatH - 0.12f - 0.12f * Mathf.Sin(Mathf.Repeat(t * 4f, 1f) * Mathf.PI);
-                g.Box(0, new Vector3(x, y, z0 + 0.05f), Vector3.one * 0.03f);
-            }
-            GameObject fairy = Emit(part, "Fairy Lights", g, new[] { B.Glow("Rainy Tower Fairy Bulbs", Lamp, 3f) }, false, false);
-            fairy.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
-
-            // Sittable: the bed, the beanbag, the desk chair (UnX OS's computer brings its own screen; World Kit's seats).
-            Seat(part, "Bed (Lie Down)", new Vector3(bx, 0.5f, bz0 + 1.0f), 90f, new Vector3(0.7f, 0.4f, 1.6f), "Lie down");
-            Seat(part, "Bed (Sit on the Edge)", new Vector3(bx + 0.3f, 0.5f, bz0 + 1.4f), 90f, new Vector3(0.5f, 0.4f, 0.5f));
-            Seat(part, "Beanbag", new Vector3(tvx, 0.3f, cz + 0.2f), 0f, new Vector3(0.6f, 0.4f, 0.6f));
-            Seat(part, "Desk Chair", new Vector3(dxx - 0.6f, 0.47f, dz), 90f, new Vector3(0.5f, 0.45f, 0.5f));
-
-            // Props from the RBI packages.
-            Prop(RBI.UnXOS.RBIUnXOSBuilder.CreateComputer, part, "RBI UnX Computer", new Vector3(dxx, 0.76f, dz + 0.1f), 90f);
-            if (!Prop(RBI.UnX.RBIUnXRoomBuilder.CrtTv, part, "RBI CRT TV", cube + new Vector3(0f, 0.5f, 0f), -90f)) Slot(part, "CRT TV", cube + new Vector3(0f, 0.5f, 0f), -90f);
-            if (!Prop(RBI.UnX.RBIUnXRoomBuilder.LavaLamp, part, "RBI Lava Lamp", new Vector3(tvx + 0.65f, 0.44f, z1 - 0.26f), 0f)) Slot(part, "Lava lamp", new Vector3(tvx + 0.65f, 0.44f, z1 - 0.26f));
-            if (!Prop(RBI.UnX.RBIUnXRoomBuilder.Boombox, part, "RBI Boombox", new Vector3(x1 - 0.14f, 1.47f, dz + 0.3f), 90f, 0.8f)) Slot(part, "Boombox", new Vector3(x1 - 0.14f, 1.47f, dz + 0.3f), 90f);
-            if (!Prop(RBI.UnX.RBIUnXRoomBuilder.SegmentClock, part, "RBI Segment Clock", new Vector3(x1 - 0.14f, 1.87f, dz - 0.3f), -90f)) Slot(part, "Clock", new Vector3(x1 - 0.14f, 1.87f, dz - 0.3f), -90f);
-            if (!Prop(RBI.UnX.RBIUnXRoomBuilder.FishTank, part, "RBI Fish Tank", new Vector3(tvx - 0.5f, 0.44f, z1 - 0.26f), 0f, 0.8f)) Slot(part, "Fish tank", new Vector3(tvx - 0.5f, 0.44f, z1 - 0.26f));
-            if (!Prop(RBIWorldKitBuilder.Mirror, part, "RBI Mirror", new Vector3(x0 + 0.03f, 0.1f, z1 - 0.75f), -90f, 0.7f)) Slot(part, "Mirror", new Vector3(x0 + 0.03f, 1.3f, z1 - 0.75f), -90f);
-            Slot(part, "Udon potato chips", new Vector3(dxx, 0.76f, dz - 0.5f), -90f);
-            Slot(part, "Plushies on the bed", new Vector3(bx, 0.62f, bz0 + 0.4f), 90f);
-
-            var lights = new GameObject("Lights").transform; lights.SetParent(part, false);
-            PointLight(lights, "Fairy Lights 2600K", new Vector3((x0 + x1) * 0.5f, FlatH - 0.3f, z0 + 0.3f), new Color(1f, 0.7f, 0.42f), 3.5f, 0.6f);
-            PointLight(lights, "Desk Glow (Haze)", new Vector3(dxx - 0.2f, 1.1f, dz), Haze, 2.5f, 0.4f);
-            Done(part.gameObject, "Flat Furniture: a low lilac bed with a rose duvet and teal throw, a bedside cube, a white desk on chrome legs with UnX OS's computer, " +
-                                  "shelves with a boombox and clock, a shag rug, a teal beanbag facing a low unit with a fish tank and a lava lamp, a CRT TV on the bedside cube, three Y2K posters, " +
-                                  "fairy lights and a mirror. The bed, beanbag and chair are sittable.");
-        }
-
         [MenuItem(Menu + "Screen (VideoRBI)", false, 24)]
         public static void VideoScreen()
         {
@@ -476,13 +397,14 @@ namespace RBI.RainyTower
                 // Against the door wall behind the TV unit, its screen above the unit, as in Harborlight's Media Lounge.
                 p.transform.localPosition = new Vector3(0.9f, 0f, FlatZ1 - 0.08f);
                 p.transform.localRotation = Quaternion.identity;
+                p.transform.localScale = Vector3.one * 0.8f;   // the flat's ceiling is lower than Harborlight's lounge
                 // VideoRBI's controls sit just under its screen, behind the unit's CRT here: lay them on the unit's front edge.
                 foreach (MonoBehaviour mb in p.GetComponentsInChildren<MonoBehaviour>(true))
                 {
                     if (mb == null || mb.GetType().Name != "PlayerControls") continue;
                     GameObject cr = PrefabUtility.GetNearestPrefabInstanceRoot(mb.gameObject);
                     Transform c = cr != null && cr != p ? cr.transform : mb.transform;
-                    c.localPosition = new Vector3(0f, 0.45f, -0.3f);
+                    c.localPosition = new Vector3(0f, 0.45f, -0.3f) / 0.8f;
                     c.localRotation = Quaternion.Euler(40f, 0f, 0f);
                     break;
                 }
@@ -496,45 +418,41 @@ namespace RBI.RainyTower
         public static float GroundY(float x, float z)
         {
             if (z > -20f) return 0f;
-            float t = Mathf.InverseLerp(-20f, RiverZ + 18f, z);
-            float y = Mathf.Lerp(0f, RiverY + 2f, Mathf.SmoothStep(0f, 1f, t));
-            if (z < RiverZ + 18f) y = RiverY + 2f;
-            if (z < FarBankZ + 20f) y = Mathf.Lerp(RiverY + 2f, RiverY + 8f, Mathf.InverseLerp(FarBankZ + 20f, FarBankZ - 60f, z));
-            return y + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * 1.6f * Mathf.Clamp01(-(z + 20f) / 30f);
+            // Down the hill to the flat riverside at FlatGroundZ, flat to the far bank's quay, then rising behind it.
+            float y = Mathf.Lerp(0f, RiverY + 2f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(-20f, FlatGroundZ, z)));
+            if (z < -256f) y = Mathf.Lerp(RiverY + 2f, RiverY + 8f, Mathf.InverseLerp(-256f, -330f, z));
+            // Lumps in the grass: none on the riverside flats, the quay or under the road and its pavements.
+            float amp = 1.6f * Mathf.Clamp01(-(z + 20f) / 30f);
+            if (z < -150f) amp *= z > FlatGroundZ ? (z - FlatGroundZ) / 10f : z < -270f ? Mathf.Clamp01((-270f - z) / 20f) : 0f;
+            if (z > FlatGroundZ - 20f) amp *= Mathf.SmoothStep(0f, 1f, (Mathf.Abs(x - RoadX(z)) - 10f) / 10f);
+            return y + (Mathf.PerlinNoise(x * 0.02f, z * 0.02f) - 0.5f) * amp;
         }
 
         [MenuItem(Menu + "The Hill", false, 30)]
         public static void Hill()
         {
             var part = Part("The Hill").transform;
-            var b = new B.Builder(2);   // 0 rough grass, 1 the road
-            const float X0 = -260f, X1 = 260f, Z0 = 60f, Z1 = -340f, S = 8f;
+            var b = new B.Builder(1);
+            const float X0 = -260f, X1 = 260f, Z0 = 60f, Z1 = -340f, S = 4f;
             for (float x = X0; x < X1; x += S)
                 for (float z = Z0; z > Z1; z -= S)
                 {
+                    if (z <= NearBankEdge + 0.01f && z > FarBankEdge + 0.01f) continue;   // the river
                     Vector3 a = new Vector3(x, GroundY(x, z), z), bb = new Vector3(x + S, GroundY(x + S, z), z), c = new Vector3(x + S, GroundY(x + S, z - S), z - S), d = new Vector3(x, GroundY(x, z - S), z - S);
-                    if (z < RiverZ + 16f && z > FarBankZ + 22f) continue;   // the river's bed is the river
                     Vector3 n = Vector3.Cross(c - a, bb - a).normalized; if (n.y < 0) n = -n;
-                    bool onRoad = Mathf.Abs(x - (-18f + 14f * Mathf.Sin(z * 0.03f))) < 5f && z < -20f && z > RiverZ + 16f;
-                    b.Poly4(onRoad ? 1 : 0, a, bb, c, d, n);
+                    b.Poly4(0, a, bb, c, d, n);
                 }
-            Material grass = B.Textured("RBI Rainy Tower Wet Grass", new Color(0.16f, 0.2f, 0.14f), "gravel", 0.35f);
-            Material road = B.Textured("RBI Rainy Tower Wet Road", new Color(0.12f, 0.11f, 0.12f), "concrete", 0.85f);
-            Emit(part, "Hillside", b, new[] { grass, road }, false, true);
-            // Sodium street lamps down the road, every 22 m.
-            var lb = new B.Builder(2);
-            for (float z = -26f; z > RiverZ + 20f; z -= 22f)
+            Material grass = Texture("Wet Grass", new Color(0.2f, 0.26f, 0.17f), (px, py) =>
             {
-                float rx = -18f + 14f * Mathf.Sin(z * 0.03f) + 5.6f, y = GroundY(rx, z);
-                lb.Cyl(0, new Vector3(rx, y + 3.5f, z), Vector3.up, 0.07f, 3.5f, 8, false);
-                lb.Box(0, new Vector3(rx - 0.6f, y + 7f, z), new Vector3(1.3f, 0.08f, 0.12f));
-                lb.Box(1, new Vector3(rx - 1.1f, y + 6.92f, z), new Vector3(0.4f, 0.06f, 0.2f));
-            }
-            Emit(part, "Street Lamps", lb, new[] { B.Plain("RBI City Mast", B.Hex("#3a3840"), 0.4f, 0.7f), B.Glow("Rainy Tower Sodium", Sodium, 3.4f) }, false, false);
-            Done(part.gameObject, "The Hill: 520 x 400 m of wet ground falling 22 m from the tower to the river, a winding road with sodium lamps, and a rising far bank.");
+                float k = 0.7f + 0.35f * N(px, py, 0.08f, 21) + 0.15f * N(px, py, 0.6f, 22);
+                return new Color(k * (0.95f + 0.1f * N(px, py, 0.03f, 23)), k, k * 0.95f, 1);
+            }, 256, 0.55f);
+            Emit(part, "Hillside", b, new[] { grass }, false, true);
+            Done(part.gameObject, "The Hill: 520 x 400 m of wet grass falling 22 m from the tower to the flat riverside, and the far bank rising behind its quay. " +
+                                  "The road, pavements and lamps are the Street Details.");
         }
 
-        [MenuItem(Menu + "Neighbouring Blocks", false, 31)]
+        [MenuItem(Menu + "Neighbouring Blocks", false, 32)]
         public static void Neighbours()
         {
             var part = Part("Neighbouring Blocks").transform;
@@ -546,40 +464,84 @@ namespace RBI.RainyTower
                 g.transform.localPosition = at; g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
                 g.name = (style == CityRules.Tenement ? "Tenement " : style == CityRules.DeckAccess ? "Tower " : "Shops ") + (++n);
             };
-            // A twin tower to the east, and terraced tenements stepping down the hill either side of the road.
+            var roofs = new B.Builder(StreetSubs);
+            var glow = new B.Builder(SGlowSubs);
+            // A twin tower to the east, and terraced tenements stepping down the hill either side of the road, with
+            // chimney stacks, pots, TV aerials and satellite dishes on their roofs.
             stack(CityRules.DeckAccess, new Vector3(52f, 0f, 8f), 12, 30f, 12f, 21, 0f);
-            for (int i = 0; i < 7; i++)
+            int tn = 0;
+            for (int i = 0; i < 6; i++)
             {
                 float z = -36f - i * 22f;
                 if (Mathf.Abs(z - ViaductZ) < 14f) continue;   // the viaduct crosses here
-                stack(CityRules.Tenement, new Vector3(-50f, GroundY(-50f, z) - 0.4f, z), 4, 20f, 12f, 40 + i, 90f);
-                stack(CityRules.Tenement, new Vector3(22f, GroundY(22f, z) - 0.4f, z), 4 - (i % 2), 19f, 12f, 60 + i, -90f);
+                foreach (var t in new[] { (-50f, 4, 90f, 20f), (22f, 4 - (i % 2), -90f, 19f), (-82f, 3 + (i % 2), 90f, 20f), (56f, 3, -90f, 20f) })
+                {
+                    float x = t.Item1, gy = GroundY(x, z) - 0.4f;
+                    stack(CityRules.Tenement, new Vector3(x, gy, z), t.Item2, t.Item4, 12f, 40 + i * 4 + tn % 4, t.Item3);
+                    RoofClutter(roofs, glow, new Vector3(x, gy + CityRules.BuildingHeight(CityRules.Tenement, t.Item2), z), t.Item4, 40 + tn);
+                    tn++;
+                }
             }
-            // Low-rise shops along the riverside, with made-up names on their fascias.
-            string[] names = { "NEON ROLLS", "LATE TAKEAWAY", "HAIR · NAILS", "MEGAMALL", "24HR VIDEO" };
+            // Low-rise shops between the hill and the riverside street, their fronts to the river: lit shopfronts, neon
+            // fascias, awnings and a half-down shutter; and rooftop signs facing up the hill to the flat (made-up names).
+            string[] names = { "NEON ROLLS", "LATE TAKEAWAY", "HAIR \u00B7 NAILS", "MEGAMALL", "24HR VIDEO" };
             Color[] colours = { Neon, Sodium, Rose, Haze, Lamp };
+            float[] xs = { -100f, -64f, 36f, 72f, 108f };
+            float sy = RiverY + 2f;
             for (int i = 0; i < names.Length; i++)
             {
-                float x = -96f + i * 46f, z = RiverZ + 26f;
-                stack(CityRules.LowRise, new Vector3(x, GroundY(x, z) - 0.3f, z), 2, 20f, 10f, 80 + i, 0f);
-                var sign = new GameObject("Sign: " + names[i]);
-                sign.transform.SetParent(part, false);
-                var tmp = sign.AddComponent<TextMeshPro>();
-                tmp.rectTransform.localPosition = new Vector3(x, GroundY(x, z) + 2.7f, z + 5.32f);
-                tmp.rectTransform.localRotation = Quaternion.Euler(0f, 180f, 0f);
-                tmp.rectTransform.sizeDelta = new Vector2(18f, 1.2f);
-                tmp.text = names[i]; tmp.fontSize = 9f; tmp.alignment = TextAlignmentOptions.Center; tmp.fontStyle = FontStyles.Bold;
-                tmp.color = colours[i] * 1.0f;
+                float x = xs[i];
+                stack(CityRules.LowRise, new Vector3(x, sy - 0.3f, ShopZ), 2, 20f, 10f, 80 + i, 180f);
+                float h = CityRules.BuildingHeight(CityRules.LowRise, 2);
+                NeonSign(part, names[i], new Vector3(x, sy + 3.75f, ShopZ - 5.15f), Vector3.back, 12f, 1.3f, i, colours[i]);
+                NeonSign(part, names[i], new Vector3(x, sy + h + 3.2f, ShopZ + 2f), Vector3.forward, 13f, 3.2f, 20 + i, colours[i]);
+                foreach (float k in new[] { -5f, 5f }) roofs.Beam(StreetMetal, new Vector3(x + k, sy + h, ShopZ + 2.2f), new Vector3(x + k, sy + h + 1.8f, ShopZ + 2.2f), 0.18f);
+                // An awning in stripes over the shopfront.
+                for (int k = 0; k < 10; k++)
+                    roofs.Poly4(k % 2 == 0 ? CarRed + i % 3 : WhitePaint, new Vector3(x - 8f + k * 1.6f, sy + 3.0f, ShopZ - 5.05f), new Vector3(x - 6.4f + k * 1.6f, sy + 3.0f, ShopZ - 5.05f),
+                                new Vector3(x - 6.4f + k * 1.6f, sy + 2.5f, ShopZ - 6.6f), new Vector3(x - 8f + k * 1.6f, sy + 2.5f, ShopZ - 6.6f), new Vector3(0, 0.95f, -0.3f).normalized);
+                if (i == 3)
+                    for (int k = 0; k < 14; k++) roofs.Box(BinGrey, new Vector3(x + 4f, sy + 2.3f - k * 0.08f, ShopZ - 5.08f), new Vector3(6f, 0.07f, 0.04f));
+                RoofClutter(roofs, glow, new Vector3(x - 5f, sy + h, ShopZ - 1f), 6f, 120 + i);
             }
-            Done(part.gameObject, "Neighbouring Blocks: a twin deck-access tower, twelve tenements stepping down the hill and five riverside shops (" + string.Join(", ", names) + ").");
+            Emit(part, "Roofs (chimneys, aerials, dishes, awnings)", roofs, StreetMats(), false, false);
+            GameObject gl = Emit(part, "Roof Glows", glow, StreetGlows(), false, false);
+            gl.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Done(part.gameObject, "Neighbouring Blocks: a twin deck-access tower, " + tn + " tenements stepping down the hill with chimneys, aerials and dishes, and five " +
+                                  "shops with neon fascias, awnings and rooftop signs facing the flat (" + string.Join(", ", names) + ").");
         }
 
-        [MenuItem(Menu + "The River", false, 32)]
+        /// Chimney stacks with pots, a TV aerial and a satellite dish or two along a roof `length` long (along z here).
+        static void RoofClutter(B.Builder b, B.Builder g, Vector3 roof, float length, int seed)
+        {
+            int stacks = Mathf.Max(1, Mathf.RoundToInt(length / 9f));
+            for (int i = 0; i < stacks; i++)
+            {
+                Vector3 c = roof + new Vector3((H(seed, i) - 0.5f) * 3f, 0f, -length * 0.5f + (i + 0.5f) * length / stacks);
+                b.Box(Embankment, c + Vector3.up * 0.8f, new Vector3(0.9f, 1.6f, 2.2f), false);
+                b.Box(Cope, c + Vector3.up * 1.65f, new Vector3(1.0f, 0.1f, 2.3f), false);
+                for (int k = 0; k < 4; k++) Lathe(b, PlayRed, At(c + new Vector3(0, 1.7f, -0.75f + k * 0.5f)), new[] { new Vector2(0.14f, 0f), new Vector2(0.11f, 0.35f), new Vector2(0.13f, 0.42f) }, 8);
+            }
+            Vector3 ae = roof + new Vector3(1f, 0f, length * 0.3f);
+            b.Cyl(StreetMetal, ae + Vector3.up * 1.5f, Vector3.up, 0.03f, 1.5f, 5, false);
+            b.Beam(StreetMetal, ae + new Vector3(-0.6f, 2.8f, 0f), ae + new Vector3(0.6f, 2.8f, 0f), 0.03f);
+            for (int k = 0; k < 6; k++) b.Beam(StreetMetal, ae + new Vector3(-0.5f + k * 0.2f, 2.8f, -0.25f), ae + new Vector3(-0.5f + k * 0.2f, 2.8f, 0.25f), 0.015f);
+            if (H(seed, 9) > 0.3f)
+            {
+                Vector3 dp = roof + new Vector3(-1.5f, 0.6f, -length * 0.2f);
+                Lathe(b, BinGrey, At(dp, 30f + 60f * H(seed, 3), -60f), new[] { new Vector2(0.001f, 0.12f), new Vector2(0.25f, 0.08f), new Vector2(0.42f, 0f) }, 14);
+                Lathe(b, BinGrey, At(dp, 30f + 60f * H(seed, 3), -60f), new[] { new Vector2(0.42f, 0f), new Vector2(0.25f, 0.08f), new Vector2(0.001f, 0.12f) }, 14);
+                b.Cyl(StreetMetal, dp + Vector3.down * 0.3f, Vector3.up, 0.03f, 0.3f, 5, false);
+            }
+            if (H(seed, 4) > 0.75f) Blob(g, SRed, At(roof + new Vector3(0, 0.2f, length * 0.45f)), Vector3.one * 0.12f, null, 8, 6);
+        }
+
+        [MenuItem(Menu + "The River", false, 33)]
         public static void River()
         {
             var part = Part("The River").transform;
             Selection.activeGameObject = null;
-            if (Prop(B.CreateRiver, part, "RBI Neon River", new Vector3(0f, RiverY, (RiverZ + 16f + FarBankZ + 22f) * 0.5f), 90f, 1f))
+            if (Prop(B.CreateRiver, part, "RBI Neon River", new Vector3(0f, RiverY, (NearBankEdge + FarBankEdge) * 0.5f), 90f, 1f))
             {
                 Transform river = part.Find("RBI Neon River");
                 if (river != null) river.localScale = new Vector3(1f, 1f, 1.8f);   // turned along the valley: 540 m long, 60 m across
@@ -587,7 +549,7 @@ namespace RBI.RainyTower
             Done(part.gameObject, "The River: UnX City's Neon River along the valley floor, with streaks of the city's light. Reflect the riverside signs with UnX City > Neon River: Reflect Selected Lights.");
         }
 
-        [MenuItem(Menu + "Viaduct and Train", false, 33)]
+        [MenuItem(Menu + "Viaduct and Train", false, 35)]
         public static void Viaduct()
         {
             var part = Part("Viaduct and Train").transform;
@@ -597,7 +559,7 @@ namespace RBI.RainyTower
             Done(part.gameObject, "Viaduct and Train: UnX City's brick viaduct across the valley at mid-distance, with its train on the server clock (everyone sees the same train).");
         }
 
-        [MenuItem(Menu + "RBI Tower", false, 34)]
+        [MenuItem(Menu + "RBI Tower", false, 36)]
         public static void RBITower()
         {
             var part = Part("RBI Tower").transform;
@@ -608,23 +570,29 @@ namespace RBI.RainyTower
             float top = CityRules.BuildingHeight(CityRules.DeckAccess, 30);
             Selection.activeGameObject = t;
             Prop(B.CreateBeacon, part, "RBI Roof Beacon", at + new Vector3(0f, top, 0f), 0f);
-            // The RBI crown: the company's name in rose neon round the top, on all four faces.
+            // The RBI crown: the company's name on a neon board on all four faces, a rose band round the top, teal light strips
+            // up the corners and red aircraft lights.
+            var b = new B.Builder(1); var g = new B.Builder(SGlowSubs);
             for (int i = 0; i < 4; i++)
             {
-                var g = new GameObject("Crown " + (i + 1));
-                g.transform.SetParent(part, false);
-                var tmp = g.AddComponent<TextMeshPro>();
                 Quaternion q = Quaternion.Euler(0f, i * 90f, 0f);
-                tmp.rectTransform.localPosition = at + q * new Vector3(0f, top - 3f, -13.2f);
-                tmp.rectTransform.localRotation = q;
-                tmp.rectTransform.sizeDelta = new Vector2(24f, 4f);
-                tmp.text = "RBINDUSTRIES"; tmp.fontSize = 22f; tmp.alignment = TextAlignmentOptions.Center; tmp.fontStyle = FontStyles.Bold;
-                tmp.color = Rose;
+                NeonSign(part, "RBINDUSTRIES", at + q * new Vector3(0f, top - 3.4f, -13.25f), q * Vector3.back, 22f, 4.2f, 30, Neon);
+                Vector3 c0 = at + q * new Vector3(-13.1f, 0f, -13.1f);
+                Tube(g, STeal, Matrix4x4.identity, new[] { c0 + Vector3.up * 4f, c0 + Vector3.up * (top - 7f) }, 0.12f, 6);
+                Blob(g, SRed, At(c0 + Vector3.up * (top + 0.3f)), Vector3.one * 0.3f, null, 8, 6);
             }
-            Done(part.gameObject, "RBI Tower: a 30-floor tower on the far bank with RBINDUSTRIES in rose neon round its crown and a red beacon.");
+            var band = new List<Vector3>();
+            foreach (var k in new[] { new Vector3(-13.2f, 0, -13.2f), new Vector3(13.2f, 0, -13.2f), new Vector3(13.2f, 0, 13.2f), new Vector3(-13.2f, 0, 13.2f), new Vector3(-13.2f, 0, -13.2f) }) band.Add(at + k + Vector3.up * (top - 0.6f));
+            Tube(g, SRose, Matrix4x4.identity, band, 0.15f, 6);
+            b.Box(0, at + Vector3.up * (top + 4f), new Vector3(0.5f, 8f, 0.5f), false);
+            Blob(g, SRed, At(at + Vector3.up * (top + 8.2f)), Vector3.one * 0.4f, null, 8, 6);
+            Emit(part, "Mast", b, new[] { B.Plain("RBI City Mast", B.Hex("#3a3840"), 0.5f, 0.7f) }, false, false);
+            GameObject gl = Emit(part, "Crown Glows", g, StreetGlows(), false, false);
+            gl.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            Done(part.gameObject, "RBI Tower: a 30-floor tower on the far bank with RBINDUSTRIES neon boards on all four faces, a rose band round the top, teal corner strips, a mast and red aircraft lights.");
         }
 
-        [MenuItem(Menu + "Skyline", false, 35)]
+        [MenuItem(Menu + "Skyline", false, 39)]
         public static void Skyline()
         {
             var part = Part("Skyline").transform;
@@ -635,12 +603,25 @@ namespace RBI.RainyTower
             Done(part.gameObject, "Skyline: UnX City's four cut-out layers beyond the far bank, from 70 m to 320 m away, hazed teal with neon strips.");
         }
 
-        [MenuItem(Menu + "Rain (RBI Atmos)", false, 36)]
+        [MenuItem(Menu + "Rain (RBI Atmos)", false, 40)]
         public static void Rain()
         {
             var part = Part("Rain (RBI Atmos)").transform;
             bool ok = Prop(RBI.Atmos.RBIAtmosBuilder.CreateWeather, part, "RBI", new Vector3(0f, FlatY + 1.5f, -3f), 0f);
             if (!ok) Slot(part, "RBI Atmos weather (run EDX Assets > Atmos > Create Weather)", new Vector3(0f, FlatY, 0f));
+            // The flat is indoors: inside it the rain stops falling on you and the weather sounds are muffled.
+            var weather = Object.FindObjectOfType<RBI.Atmos.RBIWeather>();
+            if (weather != null)
+            {
+                var zone = new GameObject("Indoor Zone (the Flat)");
+                zone.transform.SetParent(part, false);
+                zone.transform.localPosition = new Vector3((FlatX0 + FlatX1) * 0.5f, FlatY + FlatH * 0.5f, (FlatZ0 + FlatZ1) * 0.5f);
+                var col = zone.AddComponent<BoxCollider>();
+                col.isTrigger = true; col.size = new Vector3(FlatX1 - FlatX0, FlatH, FlatZ1 - FlatZ0);
+                var z = zone.AddUdonSharpComponent<RBI.Atmos.RBIIndoorZone>();
+                z.weather = weather;
+                EditorUtility.SetDirty(z);
+            }
             Done(part.gameObject, ok ? "Rain: RBI Atmos's weather. Set it to rain; the flat's glass streaks and the fog thicken with it."
                                      : "Rain: run EDX Assets > Atmos > Create Weather, then set it to rain.");
         }
