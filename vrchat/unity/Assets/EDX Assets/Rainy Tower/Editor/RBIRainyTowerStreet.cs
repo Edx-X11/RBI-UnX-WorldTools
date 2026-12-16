@@ -265,7 +265,7 @@ namespace RBI.RainyTower
                                   "lit entrance and name (Rosehill Court), a bin store and a play park; a doormat, plants and a bike on the deck by the flat.");
         }
 
-        static float RoadY(float z) { return GroundY(RoadX(z), z); }
+        static float RoadY(float z) { return BaseY(z); }
 
         static int ClosestIndex(List<Vector3> pts, float z)
         {
