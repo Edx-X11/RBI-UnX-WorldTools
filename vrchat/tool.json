@@ -29,6 +29,11 @@
       "name": "com.edx-x11.harborlight",
       "folder": "Harborlight Loft",
       "unitypackage": "RBI-Harborlight-Loft.unitypackage"
+    },
+    {
+      "name": "com.edx-x11.rainytower",
+      "folder": "Rainy Tower",
+      "unitypackage": "RBI-Rainy-Tower.unitypackage"
     }
   ]
 }
