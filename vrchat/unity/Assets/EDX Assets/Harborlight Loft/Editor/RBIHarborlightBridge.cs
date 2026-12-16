@@ -42,6 +42,7 @@ namespace RBI.Harborlight
             int g0 = g.v.Count;
             for (float z = TowerZ[TowerZ.Length - 1] - TowerHalf - ArmLen - 15f; z > NorthEndZ; z -= 15f)
                 Bx(g, new Vector3(BridgeX - 2.6f, -1.6f, z - 1.4f), new Vector3(BridgeX + 2.6f, BridgeDeckY - 1.2f, z + 1.4f));
+            Abutment(g, zSteelEnd);
             MapUV(g, g0, GraniteUV);
             Viaduct(g, d);
             int d1 = d.v.Count;
@@ -148,6 +149,22 @@ namespace RBI.Harborlight
 
         /// The stone viaduct from the headland tip over the headland, the quay wall, the promenade and the road (one wide arch
         /// over the road), into a granite portal block with a dark arched mouth behind the town.
+        /// The granite abutment where the steel deck meets the viaduct, as in the original world's polish pass: a body that
+        /// overlaps the first viaduct pier, a bearing shelf the girder rests 6 cm into, a wider footing at the waterline and two
+        /// end pylons beside the track.
+        static void Abutment(MeshBuilder g, float zJ)
+        {
+            float gb = BridgeDeckY - 1.2f, zc = zJ - 2.4f, foot = WaterY + 0.9f;
+            g.Box(new Vector3(BridgeX, (-3f + gb - 0.2f) * 0.5f, zc), new Vector3(9.4f, gb - 0.2f + 3f, 7.2f));
+            g.Box(new Vector3(BridgeX, gb - 0.2f, zc), new Vector3(10.2f, 0.52f, 8.0f));
+            g.Box(new Vector3(BridgeX, (-3f + foot) * 0.5f, zc), new Vector3(10.8f, foot + 3f, 8.6f));
+            foreach (float s in new[] { -1f, 1f })
+            {
+                g.Box(new Vector3(BridgeX + s * 4.6f, (gb + 0.06f + BridgeDeckY + 1.9f) * 0.5f, zJ - 5.3f), new Vector3(0.9f, BridgeDeckY + 1.9f - gb - 0.06f, 1.2f));
+                g.Box(new Vector3(BridgeX + s * 4.6f, BridgeDeckY + 2.02f, zJ - 5.3f), new Vector3(1.15f, 0.24f, 1.45f));
+            }
+        }
+
         static void Viaduct(MeshBuilder g, MeshBuilder d)
         {
             float ytop = BridgeDeckY - 0.2f, crown = BridgeDeckY - 1.6f, x0 = BridgeX - ViaductHalfW, x1 = BridgeX + ViaductHalfW;
